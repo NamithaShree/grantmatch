@@ -302,6 +302,68 @@
     }
     .reasons-list li.good { color: #166534; }
     .reasons-list li.miss { color: #9a3412; }
+    .prep-box {
+      background: #f8fafc;
+      border: 1px solid #dbe4ee;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    .prep-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prep-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f5132;
+      margin: 0;
+    }
+    .prep-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .prep-count.ready {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .prep-req {
+      font-size: 0.83rem;
+      color: #374151;
+      margin: 0 0 8px 0;
+    }
+    .doc-checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 6px 12px;
+    }
+    .doc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 0.83rem;
+      color: #1f2937;
+      cursor: pointer;
+    }
+    .doc-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: #0f5132;
+      cursor: pointer;
+    }
+    .doc-item.checked span {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
     .card-footer {
       display: flex;
       flex-wrap: wrap;
@@ -530,6 +592,7 @@
     let lastMatchResults = [];
     let currentFilter = 'ALL';
     const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
+    const docChecks = JSON.parse(localStorage.getItem('gm_docs') || '{}');
 
     function switchTab(tab, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -567,11 +630,58 @@
       renderMatchCards();
     }
 
+    function toggleDocCheck(schemeId, idx) {
+      const key = `${schemeId}:${idx}`;
+      docChecks[key] = !docChecks[key];
+      localStorage.setItem('gm_docs', JSON.stringify(docChecks));
+      if (lastMatchResults.length) renderMatchCards();
+      renderDirectory();
+    }
+
+    async function copyChecklist(schemeId, btn) {
+      const item = lastMatchResults.find(s => s.id === schemeId) || allSchemes.find(s => s.id === schemeId);
+      if (!item) return;
+      const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
+      const text = [
+        `${item.name} (${item.funding_range})`,
+        `Portal: ${item.official_url}`,
+        `Requirements: ${item.eligibility_notes}`,
+        'Documents to Keep Ready:',
+        docs
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      } catch (_) {
+        btn.textContent = 'Copy Failed';
+        setTimeout(() => { btn.textContent = 'Copy Checklist'; }, 1500);
+      }
+    }
+
     function cardHTML(item, isMatchMode) {
       const vClass = item.verdict === 'Potential Match' ? 'potential' : (item.verdict === 'More Info Needed' ? 'info' : 'ineligible');
       const vBadge = item.verdict === 'Potential Match' ? 'badge-ok' : (item.verdict === 'More Info Needed' ? 'badge-warn' : 'badge-no');
       const isSaved = savedIds.has(item.id);
-      const docsHtml = (item.documents || []).map(d => `<li>${escapeHtml(d)}</li>`).join('');
+      const docs = item.documents || [];
+      const checkedCount = docs.filter((_, i) => Boolean(docChecks[`${item.id}:${i}`])).length;
+      const allReady = docs.length > 0 && checkedCount === docs.length;
+      const checklistItems = docs.map((d, i) => {
+        const isChecked = Boolean(docChecks[`${item.id}:${i}`]);
+        return `<label class="doc-item ${isChecked ? 'checked' : ''}"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleDocCheck('${escapeHtml(item.id)}', ${i})" /><span>${escapeHtml(d)}</span></label>`;
+      }).join('');
+      const prepContent = `
+        <div class="prep-box">
+          <div class="prep-header">
+            <p class="prep-title">Before You Apply &mdash; Requirements &amp; Documents Ready</p>
+            <span class="prep-count ${allReady ? 'ready' : ''}">${checkedCount}/${docs.length} Ready${allReady ? ' &#10003;' : ''}</span>
+          </div>
+          <p class="prep-req"><strong>Requirements:</strong> ${escapeHtml(item.eligibility_notes)}</p>
+          <div class="doc-checklist">${checklistItems}</div>
+        </div>
+      `;
+      const showExpandedPrep = !isMatchMode || item.verdict !== 'Not Eligible';
 
       let reasonsHtml = '';
       if (isMatchMode) {
@@ -611,13 +721,10 @@
           </div>
           ${reasonsHtml}
           ${followupHtml}
-          <details>
-            <summary>Document Checklist &amp; Eligibility Notes</summary>
-            <p style="margin:6px 0 4px 0; color:#374151;">${escapeHtml(item.eligibility_notes)}</p>
-            <ul style="margin:4px 0 0 18px;">${docsHtml}</ul>
-          </details>
+          ${showExpandedPrep ? prepContent : `<details><summary>Document Checklist &amp; Eligibility Notes (${checkedCount}/${docs.length} Ready)</summary>${prepContent}</details>`}
           <div class="card-footer">
             <button type="button" class="btn-secondary" onclick="toggleSave('${escapeHtml(item.id)}')">${isSaved ? 'Saved &#9733;' : 'Save &#9734;'}</button>
+            <button type="button" class="btn-secondary" onclick="copyChecklist('${escapeHtml(item.id)}', this)">Copy Checklist</button>
             <a class="btn-primary" style="text-decoration:none; padding:7px 14px; font-size:0.85rem;" href="${escapeHtml(item.official_url)}" target="_blank" rel="noopener noreferrer">Open Official Portal &#8599;</a>
           </div>
         </article>
