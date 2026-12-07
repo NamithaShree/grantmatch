@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GrantMatch — Startup Vision to Government Scheme Discovery</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #dce4df;
+      --primary: #0f5132;
+      --primary-hover: #0b3d26;
+      --primary-soft: #e7f3ec;
+      --accent: #0f766e;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --no-bg: #f1f5f9;
+      --no-ink: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: #0b2e1f;
+      color: #fff;
+      padding: 14px 24px;
+      border-bottom: 3px solid #198754;
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #b7e4c7;
+      margin: 2px 0 0 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.12);
+      color: #e2f5ea;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0b2e1f;
+    }
+    main {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 18px 40px 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .hidden { display: none !important; }
+    h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.15rem;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 14px 0;
+    }
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    textarea:focus, select:focus, input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+      align-items: center;
+    }
+    .chip-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #b7dfc7;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip:hover { background: #d5ecdf; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    select, input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-secondary:hover { background: #f8fafc; }
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .badge-no { background: var(--no-bg); color: var(--no-ink); }
+    .badge-score { background: #e0f2fe; color: #075985; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .scheme-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .scheme-card.potential { border-left: 5px solid #16a34a; }
+    .scheme-card.info { border-left: 5px solid #d97706; }
+    .scheme-card.ineligible { border-left: 5px solid #94a3b8; opacity: 0.86; }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .scheme-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .ministry {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin: 2px 0 8px 0;
+    }
+    .summary-text {
+      font-size: 0.92rem;
+      margin: 0 0 10px 0;
+      color: #1f2937;
+    }
+    .facts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      margin-bottom: 10px;
+    }
+    .reasons-list {
+      margin: 0 0 10px 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+    }
+    .reasons-list li.good { color: #166534; }
+    .reasons-list li.miss { color: #9a3412; }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    details {
+      font-size: 0.84rem;
+      margin-top: 6px;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .disclaimer {
+      max-width: 1120px;
+      margin: 0 auto 24px auto;
+      padding: 0 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div>
+        <h1 class="brand-title">GrantMatch</h1>
+        <p class="brand-sub">Startup Vision &rarr; Indian Government Funding Scheme Discovery (MVP)</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('matcher', this)">Vision Matcher</button>
+        <button class="tab-btn" onclick="switchTab('directory', this)">All Schemes (<span id="total-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('admin', this)">Admin &amp; Source Log</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: VISION MATCHER -->
+    <section id="tab-matcher">
+      <div class="panel">
+        <h2>Describe Your Startup Vision</h2>
+        <p class="hint">Explain what you are building, who it helps, your stage, and your funding goal. We match your idea against verified Indian Central &amp; Karnataka government schemes with plain-English summaries and official links.</p>
+
+        <textarea id="vision-input" placeholder="e.g., We are building an AI-powered crop disease detection app for farmers in Karnataka. Currently at prototype stage looking for a Rs. 15-20 lakh non-dilutive grant to run field pilots..."></textarea>
+
+        <div class="chips">
+          <span class="chip-label">Try an example:</span>
+          <button type="button" class="chip" onclick="fillSample('agri')">AI AgriTech Prototype (Karnataka)</button>
+          <button type="button" class="chip" onclick="fillSample('bio')">HealthTech Diagnostic Device</button>
+          <button type="button" class="chip" onclick="fillSample('saas')">B2B SaaS Early Revenue</button>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="sector-select">Sector</label>
+            <select id="sector-select">
+              <option value="Auto">Auto-detect from vision</option>
+              <option value="AI / DeepTech">AI / DeepTech</option>
+              <option value="AgriTech">AgriTech</option>
+              <option value="HealthTech / BioTech">HealthTech / BioTech</option>
+              <option value="SaaS / IT">SaaS / IT</option>
+              <option value="CleanTech / Energy">CleanTech / Energy</option>
+              <option value="EdTech">EdTech</option>
+              <option value="FinTech">FinTech</option>
+              <option value="Manufacturing / Hardware">Manufacturing / Hardware</option>
+            </select>
+          </div>
+          <div>
+            <label for="stage-select">Business Stage</label>
+            <select id="stage-select">
+              <option value="Auto">Auto-detect from vision</option>
+              <option value="Idea">Idea</option>
+              <option value="Prototype">Prototype</option>
+              <option value="MVP">MVP</option>
+              <option value="Early Revenue">Early Revenue</option>
+              <option value="Growth">Growth</option>
+            </select>
+          </div>
+          <div>
+            <label for="state-select">State / Location</label>
+            <select id="state-select">
+              <option value="Auto">Auto-detect from vision</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="All India">All India / Other State</option>
+            </select>
+          </div>
+          <div>
+            <label for="dpiit-select">DPIIT Recognized?</label>
+            <select id="dpiit-select">
+              <option value="Not Sure">Not Sure</option>
+              <option value="Yes">Yes (DPIIT Registered)</option>
+              <option value="No">No (Not Registered Yet)</option>
+            </select>
+          </div>
+          <div>
+            <label for="support-select">Support Filter</label>
+            <select id="support-select">
+              <option value="All">All Funding Types</option>
+              <option value="Grants Only">Grants Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-primary" onclick="runMatch()">Find Matching Schemes</button>
+          <span id="inferred-info" class="hint" style="margin:0;"></span>
+        </div>
+        <div id="match-error" class="error-msg hidden"></div>
+      </div>
+
+      <div id="results-section" class="hidden">
+        <div class="summary-bar">
+          <div class="pill-group" id="verdict-counts"></div>
+          <div class="pill-group">
+            <button class="chip" onclick="filterVerdict('ALL')">Show All</button>
+            <button class="chip" onclick="filterVerdict('Potential Match')">Potential Matches Only</button>
+            <button class="chip" onclick="filterVerdict('SAVED')">Saved (<span id="saved-count">0</span>)</button>
+          </div>
+        </div>
+        <div id="match-cards" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALL SCHEMES DIRECTORY -->
+    <section id="tab-directory" class="hidden">
+      <div class="panel">
+        <h2>Curated Government Schemes Directory</h2>
+        <p class="hint">Browse all verified Indian Central and Karnataka startup schemes currently indexed.</p>
+        <input type="text" id="dir-search" placeholder="Search by scheme name, ministry, or sector..." oninput="renderDirectory()" />
+      </div>
+      <div id="directory-cards" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 3: ADMIN & SOURCE LICENCE LOG -->
+    <section id="tab-admin" class="hidden">
+      <div class="panel">
+        <h2>Official Source &amp; Licence Register</h2>
+        <p class="hint">Every scheme links strictly to verified official portals. Short original factual summaries are stored without bulk-copying external PDFs or web pages.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Source Name</th>
+                <th>Domain</th>
+                <th>Licence / Terms Policy</th>
+                <th>Last Checked</th>
+                <th>Approval Status</th>
+              </tr>
+            </thead>
+            <tbody id="sources-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Add New Curated Scheme</h2>
+        <p class="hint">Add an official scheme record directly to the database.</p>
+        <div class="form-grid">
+          <div><label>ID (slug) *</label><input type="text" id="new-id" placeholder="e.g. karnataka-elevate-nx" /></div>
+          <div><label>Scheme Name *</label><input type="text" id="new-name" placeholder="e.g. Karnataka DeepTech Grant" /></div>
+          <div><label>Ministry / Dept *</label><input type="text" id="new-ministry" placeholder="e.g. Dept. of IT & BT" /></div>
+          <div>
+            <label>State Scope</label>
+            <select id="new-state">
+              <option value="All India">All India</option>
+              <option value="Karnataka">Karnataka</option>
+            </select>
+          </div>
+          <div><label>Support Type *</label><input type="text" id="new-support" placeholder="e.g. Grant" /></div>
+          <div><label>Funding Range *</label><input type="text" id="new-amount" placeholder="e.g. Up to Rs. 25 Lakh" /></div>
+          <div><label>Official URL *</label><input type="url" id="new-url" placeholder="https://example.gov.in" /></div>
+          <div>
+            <label>Official Source *</label>
+            <select id="new-source"></select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Plain-English Summary *</label>
+          <input type="text" id="new-summary" placeholder="2-line original summary of what the scheme offers..." />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Eligibility Notes *</label>
+          <input type="text" id="new-elig" placeholder="Key eligibility requirements..." />
+        </div>
+        <button class="btn-primary" onclick="createScheme()">Save Scheme</button>
+        <span id="admin-msg" style="margin-left:10px; font-size:0.86rem; font-weight:600;"></span>
+      </div>
+    </section>
+  </main>
+
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> GrantMatch is an informational discovery tool. It does not represent any government agency, guarantee eligibility or funding approval, or submit applications on your behalf. Always verify final rules and deadlines on the linked official <code>.gov.in</code> portal.
+  </div>
+
+  <script>
+    let allSchemes = [];
+    let lastMatchResults = [];
+    let currentFilter = 'ALL';
+    const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['matcher', 'directory', 'admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function fillSample(kind) {
+      const samples = {
+        agri: "We are building an AI-powered crop disease detection and soil advisory app for small farmers in Bengaluru, Karnataka. Currently at prototype stage and seeking a Rs. 15 lakh grant for field validation.",
+        bio: "Developing a low-cost point-of-care blood diagnostic medical device for rural clinics. Early prototype stage with patent pending, looking for non-dilutive biotech grant support.",
+        saas: "B2B cloud workflow automation SaaS platform with 12 paying SME customers in India (early revenue stage), seeking matching growth funds or collateral-free working capital."
+      };
+      document.getElementById('vision-input').value = samples[kind] || '';
+    }
+
+    async function loadInitialData() {
+      const [schRes, srcRes] = await Promise.all([fetch('/api/schemes'), fetch('/api/sources')]);
+      const schData = await schRes.json();
+      const srcData = await srcRes.json();
+      allSchemes = schData.items || [];
+      document.getElementById('total-count').textContent = allSchemes.length;
+      document.getElementById('saved-count').textContent = savedIds.size;
+      renderDirectory();
+      renderSources(srcData.items || []);
+    }
+
+    function toggleSave(id) {
+      if (savedIds.has(id)) savedIds.delete(id);
+      else savedIds.add(id);
+      localStorage.setItem('gm_saved', JSON.stringify([...savedIds]));
+      document.getElementById('saved-count').textContent = savedIds.size;
+      renderMatchCards();
+    }
+
+    function cardHTML(item, isMatchMode) {
+      const vClass = item.verdict === 'Potential Match' ? 'potential' : (item.verdict === 'More Info Needed' ? 'info' : 'ineligible');
+      const vBadge = item.verdict === 'Potential Match' ? 'badge-ok' : (item.verdict === 'More Info Needed' ? 'badge-warn' : 'badge-no');
+      const isSaved = savedIds.has(item.id);
+      const docsHtml = (item.documents || []).map(d => `<li>${escapeHtml(d)}</li>`).join('');
+
+      let reasonsHtml = '';
+      if (isMatchMode) {
+        const good = (item.reasons || []).map(r => `<li class="good">&#10003; ${escapeHtml(r)}</li>`).join('');
+        const miss = (item.missing_criteria || []).map(m => `<li class="miss">&#9888; ${escapeHtml(m)}</li>`).join('');
+        reasonsHtml = `<ul class="reasons-list">${good}${miss}</ul>`;
+      }
+
+      return `
+        <article class="scheme-card ${isMatchMode ? vClass : ''}">
+          <div class="card-top">
+            <div>
+              <h3 class="scheme-title">${escapeHtml(item.name)}</h3>
+              <p class="ministry">${escapeHtml(item.ministry)} &middot; ${escapeHtml(item.level)} (${escapeHtml(item.state_scope)})</p>
+            </div>
+            <div class="pill-group">
+              ${isMatchMode ? `<span class="badge ${vBadge}">${escapeHtml(item.verdict)}</span><span class="badge badge-score">${item.match_score}% Fit</span>` : `<span class="badge badge-ok">${escapeHtml(item.window_status)}</span>`}
+            </div>
+          </div>
+          <p class="summary-text">${escapeHtml(item.summary)}</p>
+          <div class="facts-row">
+            <span><strong>Support:</strong> ${escapeHtml(item.support_type)}</span>
+            <span><strong>Amount:</strong> ${escapeHtml(item.funding_range)}</span>
+            <span><strong>Window:</strong> ${escapeHtml(item.window_status)}</span>
+            <span><strong>Last Verified:</strong> ${escapeHtml(item.last_verified)}</span>
+          </div>
+          ${reasonsHtml}
+          <details>
+            <summary>Document Checklist &amp; Eligibility Notes</summary>
+            <p style="margin:6px 0 4px 0; color:#374151;">${escapeHtml(item.eligibility_notes)}</p>
+            <ul style="margin:4px 0 0 18px;">${docsHtml}</ul>
+          </details>
+          <div class="card-footer">
+            <button type="button" class="btn-secondary" onclick="toggleSave('${escapeHtml(item.id)}')">${isSaved ? 'Saved &#9733;' : 'Save &#9734;'}</button>
+            <a class="btn-primary" style="text-decoration:none; padding:7px 14px; font-size:0.85rem;" href="${escapeHtml(item.official_url)}" target="_blank" rel="noopener noreferrer">Open Official Portal &#8599;</a>
+          </div>
+        </article>
+      `;
+    }
+
+    async function runMatch() {
+      const errEl = document.getElementById('match-error');
+      errEl.classList.add('hidden');
+      const payload = {
+        vision: document.getElementById('vision-input').value,
+        sector: document.getElementById('sector-select').value,
+        stage: document.getElementById('stage-select').value,
+        state: document.getElementById('state-select').value,
+        dpiit_status: document.getElementById('dpiit-select').value,
+        support_filter: document.getElementById('support-select').value
+      };
+
+      const res = await fetch('/api/match', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.detail || 'Error running match';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const eff = data.effective_profile;
+      document.getElementById('inferred-info').textContent =
+        `Active Profile: ${eff.sector} | ${eff.stage} | ${eff.state} | DPIIT: ${eff.dpiit_status}`;
+
+      document.getElementById('verdict-counts').innerHTML = `
+        <span class="badge badge-ok">${data.counts.potential_match} Potential Matches</span>
+        <span class="badge badge-warn">${data.counts.more_info_needed} More Info Needed</span>
+        <span class="badge badge-no">${data.counts.not_eligible} Not Eligible</span>
+      `;
+      lastMatchResults = data.results || [];
+      currentFilter = 'ALL';
+      document.getElementById('results-section').classList.remove('hidden');
+      renderMatchCards();
+    }
+
+    function filterVerdict(f) {
+      currentFilter = f;
+      renderMatchCards();
+    }
+
+    function renderMatchCards() {
+      let list = lastMatchResults;
+      if (currentFilter === 'Potential Match') {
+        list = list.filter(x => x.verdict === 'Potential Match');
+      } else if (currentFilter === 'SAVED') {
+        list = list.filter(x => savedIds.has(x.id));
+      }
+      const container = document.getElementById('match-cards');
+      container.innerHTML = list.length ? list.map(x => cardHTML(x, true)).join('') : '<div class="panel">No schemes match the selected filter.</div>';
+    }
+
+    function renderDirectory() {
+      const q = (document.getElementById('dir-search').value || '').toLowerCase();
+      const filtered = allSchemes.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.ministry.toLowerCase().includes(q) ||
+        s.summary.toLowerCase().includes(q) ||
+        (s.sectors || []).join(' ').toLowerCase().includes(q)
+      );
+      document.getElementById('directory-cards').innerHTML = filtered.map(s => cardHTML(s, false)).join('');
+    }
+
+    function renderSources(sources) {
+      document.getElementById('sources-tbody').innerHTML = sources.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.domain)}</a></td>
+          <td>${escapeHtml(s.licence_type)}<br><span style="color:#4b5563;font-size:0.78rem;">${escapeHtml(s.terms_notes)}</span></td>
+          <td>${escapeHtml(s.last_checked)}</td>
+          <td><span class="badge badge-warn">${escapeHtml(s.approved_by)}</span></td>
+        </tr>
+      `).join('');
+      document.getElementById('new-source').innerHTML = sources.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+    }
+
+    async function createScheme() {
+      const msg = document.getElementById('admin-msg');
+      const payload = {
+        id: document.getElementById('new-id').value,
+        name: document.getElementById('new-name').value,
+        ministry: document.getElementById('new-ministry').value,
+        level: document.getElementById('new-state').value === 'All India' ? 'Central' : 'State',
+        state_scope: document.getElementById('new-state').value,
+        support_type: document.getElementById('new-support').value,
+        funding_range: document.getElementById('new-amount').value,
+        official_url: document.getElementById('new-url').value,
+        source_id: document.getElementById('new-source').value,
+        summary: document.getElementById('new-summary').value,
+        eligibility_notes: document.getElementById('new-elig').value,
+      };
+      const res = await fetch('/api/schemes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.style.color = '#b91c1c';
+        msg.textContent = data.detail || 'Could not add scheme';
+        return;
+      }
+      msg.style.color = '#166534';
+      msg.textContent = 'Scheme saved cleanly!';
+      await loadInitialData();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadInitialData();
+  </script>
+</body>
+</html>
+
