@@ -84,12 +84,21 @@ def match_schemes(
 
         reasons: list[str] = []
         missing: list[str] = []
+        followup_questions: list[dict[str, Any]] = []
         hard_fail = False
 
         # 1. Geography gate
         if sch["state_scope"] != "All India":
             if eff_state == "All India":
                 missing.append(f"Confirm registration in {sch['state_scope']} (state-specific scheme).")
+                followup_questions.append({
+                    "id": "state",
+                    "prompt": f"Is your startup registered in {sch['state_scope']}?",
+                    "options": [
+                        {"label": f"Yes, in {sch['state_scope']}", "field": "state", "value": sch["state_scope"]},
+                        {"label": "No, another state", "field": "state", "value": "Other State"},
+                    ],
+                })
             elif eff_state.lower() != sch["state_scope"].lower():
                 hard_fail = True
                 missing.append(f"Restricted to startups registered in {sch['state_scope']}.")
@@ -110,6 +119,14 @@ def match_schemes(
                 missing.append(f"Targeted at {', '.join(sch['stages'])} stages (you selected {eff_stage}).")
             else:
                 missing.append(f"Typically expects {', '.join(sch['stages'])} stage.")
+                followup_questions.append({
+                    "id": "stage",
+                    "prompt": f"This scheme expects {', '.join(sch['stages'])} stage (currently {eff_stage}). Update stage?",
+                    "options": [
+                        {"label": f"Set stage: {s}", "field": "stage", "value": s}
+                        for s in sch["stages"][:3]
+                    ],
+                })
 
         # 3. Sector gate & keyword overlap
         sector_match = ("All" in sch["sectors"]) or (eff_sector in sch["sectors"])
@@ -128,8 +145,23 @@ def match_schemes(
                 reasons.append("Meets mandatory DPIIT recognition requirement.")
             elif dpiit_status == "No":
                 missing.append("Requires DPIIT Startup Recognition before applying (unlockable via Startup India).")
+                followup_questions.append({
+                    "id": "dpiit_status",
+                    "prompt": "DPIIT Recognition is required — want to preview eligibility if you register?",
+                    "options": [
+                        {"label": "Preview with DPIIT = Yes", "field": "dpiit_status", "value": "Yes"},
+                    ],
+                })
             else:
                 missing.append("Confirm whether your entity holds DPIIT Recognition.")
+                followup_questions.append({
+                    "id": "dpiit_status",
+                    "prompt": "Do you have DPIIT Startup India Recognition?",
+                    "options": [
+                        {"label": "Yes, DPIIT Recognized", "field": "dpiit_status", "value": "Yes"},
+                        {"label": "No, not yet", "field": "dpiit_status", "value": "No"},
+                    ],
+                })
 
         # 5. Keyword relevance boost from vision text
         scheme_tokens = _tokenize(f"{sch['name']} {sch['summary']} {sch['eligibility_notes']}")
@@ -168,6 +200,7 @@ def match_schemes(
                 "match_score": score,
                 "reasons": reasons,
                 "missing_criteria": missing,
+                "followup_questions": followup_questions if verdict == "More Info Needed" else [],
             }
         )
 

@@ -194,6 +194,37 @@ class GrantMatchTests(unittest.TestCase):
         by_id = {item["id"]: item for item in res["results"]}
         self.assertEqual(by_id["karnataka-elevate"]["verdict"], "Not Eligible")
 
+    def test_followup_questions_generated_and_resolved(self) -> None:
+        schemes = list_schemes(self.db_path)
+        res = match_schemes(
+            schemes=schemes,
+            vision="Prototype AI startup seeking seed grant",
+            sector="AI / DeepTech",
+            stage="Prototype",
+            state="All India",
+            dpiit_status="Not Sure",
+        )
+        by_id = {item["id"]: item for item in res["results"]}
+        self.assertEqual(by_id["sisfs"]["verdict"], "More Info Needed")
+        self.assertTrue(any(q["id"] == "dpiit_status" for q in by_id["sisfs"]["followup_questions"]))
+        self.assertEqual(by_id["karnataka-elevate"]["verdict"], "More Info Needed")
+        self.assertTrue(any(q["id"] == "state" for q in by_id["karnataka-elevate"]["followup_questions"]))
+
+        # Answering DPIIT=Yes and State=Other State resolves both cleanly
+        resolved = match_schemes(
+            schemes=schemes,
+            vision="Prototype AI startup seeking seed grant",
+            sector="AI / DeepTech",
+            stage="Prototype",
+            state="Other State",
+            dpiit_status="Yes",
+        )
+        by_id_res = {item["id"]: item for item in resolved["results"]}
+        self.assertEqual(by_id_res["sisfs"]["verdict"], "Potential Match")
+        self.assertEqual(by_id_res["sisfs"]["followup_questions"], [])
+        self.assertEqual(by_id_res["karnataka-elevate"]["verdict"], "Not Eligible")
+        self.assertEqual(by_id_res["karnataka-elevate"]["followup_questions"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

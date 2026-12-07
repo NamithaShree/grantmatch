@@ -258,6 +258,43 @@
       font-size: 0.83rem;
       margin-bottom: 10px;
     }
+    .followup-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    .followup-item {
+      margin-bottom: 8px;
+    }
+    .followup-item:last-child {
+      margin-bottom: 0;
+    }
+    .followup-prompt {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #92400e;
+      margin: 0 0 6px 0;
+    }
+    .followup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .followup-btn {
+      background: #ffffff;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .followup-btn:hover {
+      background: #fef3c7;
+    }
     .reasons-list {
       margin: 0 0 10px 0;
       padding-left: 18px;
@@ -376,7 +413,8 @@
             <select id="state-select">
               <option value="Auto">Auto-detect from vision</option>
               <option value="Karnataka">Karnataka</option>
-              <option value="All India">All India / Other State</option>
+              <option value="All India">All India / Not Sure</option>
+              <option value="Other State">Outside Karnataka (Other State)</option>
             </select>
           </div>
           <div>
@@ -542,6 +580,17 @@
         reasonsHtml = `<ul class="reasons-list">${good}${miss}</ul>`;
       }
 
+      let followupHtml = '';
+      if (isMatchMode && item.followup_questions && item.followup_questions.length) {
+        const qBlocks = item.followup_questions.map(q => {
+          const btns = (q.options || []).map(opt =>
+            `<button type="button" class="followup-btn" onclick="applyFollowup('${escapeHtml(opt.field)}', '${escapeHtml(opt.value)}')">${escapeHtml(opt.label)}</button>`
+          ).join('');
+          return `<div class="followup-item"><p class="followup-prompt">Quick Follow-Up: ${escapeHtml(q.prompt)}</p><div class="followup-actions">${btns}</div></div>`;
+        }).join('');
+        followupHtml = `<div class="followup-box">${qBlocks}</div>`;
+      }
+
       return `
         <article class="scheme-card ${isMatchMode ? vClass : ''}">
           <div class="card-top">
@@ -561,6 +610,7 @@
             <span><strong>Last Verified:</strong> ${escapeHtml(item.last_verified)}</span>
           </div>
           ${reasonsHtml}
+          ${followupHtml}
           <details>
             <summary>Document Checklist &amp; Eligibility Notes</summary>
             <p style="margin:6px 0 4px 0; color:#374151;">${escapeHtml(item.eligibility_notes)}</p>
@@ -572,6 +622,20 @@
           </div>
         </article>
       `;
+    }
+
+    async function applyFollowup(field, value) {
+      const fieldMap = {
+        sector: 'sector-select',
+        stage: 'stage-select',
+        state: 'state-select',
+        dpiit_status: 'dpiit-select',
+      };
+      const elId = fieldMap[field];
+      if (elId) {
+        document.getElementById(elId).value = value;
+      }
+      await runMatch();
     }
 
     async function runMatch() {
