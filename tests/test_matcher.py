@@ -6,6 +6,7 @@ import json
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -90,9 +91,108 @@ class GrantMatchTests(unittest.TestCase):
                 self.assertEqual(resp.status, 200)
                 payload = json.loads(resp.read())
                 self.assertGreater(payload["counts"]["potential_match"], 0)
+
+            # GET / serves HTML UI
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertIn(b"GrantMatch", resp.read())
+
+            # GET /api/schemes & /api/sources
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/schemes") as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(len(json.loads(resp.read())["items"]), 16)
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/sources") as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(len(json.loads(resp.read())["items"]), 6)
+
+            # POST /api/match validation error (<10 chars)
+            bad_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/match",
+                data=json.dumps({"vision": "too short"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(bad_req)
+            self.assertEqual(ctx.exception.code, 400)
+
+            # POST /api/schemes creates a custom scheme
+            create_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/schemes",
+                data=json.dumps({
+                    "id": "test-custom-grant",
+                    "name": "Test Custom Grant",
+                    "ministry": "Test Ministry",
+                    "support_type": "Grant",
+                    "funding_range": "Up to Rs 10 Lakh",
+                    "summary": "Custom test grant for unit testing.",
+                    "eligibility_notes": "Must be a test startup.",
+                    "official_url": "https://example.gov.in",
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(create_req) as resp:
+                self.assertEqual(resp.status, 201)
+                self.assertEqual(json.loads(resp.read())["id"], "test-custom-grant")
+
+            # POST /api/schemes/<id>/verify marks scheme verified
+            verify_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/schemes/test-custom-grant/verify",
+                data=b"{}",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(verify_req) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(json.loads(resp.read())["status"], "verified")
+
+            # Unknown scheme verify returns 404
+            missing_verify = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/schemes/does-not-exist/verify",
+                data=b"{}",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx_404:
+                urllib.request.urlopen(missing_verify)
+            self.assertEqual(ctx_404.exception.code, 404)
         finally:
             server.shutdown()
             server.server_close()
+
+    def test_vision_extraction_additional_sectors_and_support_filter(self) -> None:
+        bio = extract_profile_from_vision(
+            "Developing a low-cost diagnostic medical device for clinics at proof of concept stage."
+        )
+        self.assertIn(bio["sector"], ("HealthTech / BioTech", "Hardware / Manufacturing"))
+
+        saas = extract_profile_from_vision(
+            "B2B SaaS workflow software for MSMEs with paying customers and early revenue."
+        )
+        self.assertEqual(saas["stage"], "Early Revenue")
+
+        schemes = list_schemes(self.db_path)
+        grant_only = match_schemes(
+            schemes=schemes,
+            vision="Prototype AI startup in Karnataka seeking grant",
+            support_filter="Grants Only",
+        )
+        self.assertGreater(len(grant_only["results"]), 0)
+        self.assertTrue(all("grant" in item["support_type"].lower() for item in grant_only["results"]))
+
+    def test_non_karnataka_state_marks_karnataka_schemes_not_eligible(self) -> None:
+        schemes = list_schemes(self.db_path)
+        res = match_schemes(
+            schemes=schemes,
+            vision="Prototype AI startup in Maharashtra seeking seed grant",
+            sector="AI / DeepTech",
+            stage="Prototype",
+            state="Maharashtra",
+            dpiit_status="Yes",
+        )
+        by_id = {item["id"]: item for item in res["results"]}
+        self.assertEqual(by_id["karnataka-elevate"]["verdict"], "Not Eligible")
 
 
 if __name__ == "__main__":
