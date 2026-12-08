@@ -406,10 +406,104 @@
     }
     .disclaimer {
       max-width: 1120px;
-      margin: 0 auto 24px auto;
+      margin: 0 auto 76px auto;
       padding: 0 18px;
       font-size: 0.8rem;
       color: var(--muted);
+    }
+    .btn-compare.active {
+      background: #0f5132;
+      color: #ffffff;
+      border-color: #0f5132;
+    }
+    .compare-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b2e1f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 900;
+      max-width: 94vw;
+    }
+    .compare-bar-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 900px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #0b2e1f;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .draft-textarea {
+      width: 100%;
+      min-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      resize: vertical;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .compare-table th {
+      width: 170px;
+      background: #f8fafc;
+      color: #0f5132;
     }
   </style>
 </head>
@@ -593,6 +687,9 @@
     let currentFilter = 'ALL';
     const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
     const docChecks = JSON.parse(localStorage.getItem('gm_docs') || '{}');
+    let lastEffectiveProfile = null;
+    let compareIds = [];
+    let activeDraftSchemeId = null;
 
     function switchTab(tab, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -664,6 +761,7 @@
       const vClass = item.verdict === 'Potential Match' ? 'potential' : (item.verdict === 'More Info Needed' ? 'info' : 'ineligible');
       const vBadge = item.verdict === 'Potential Match' ? 'badge-ok' : (item.verdict === 'More Info Needed' ? 'badge-warn' : 'badge-no');
       const isSaved = savedIds.has(item.id);
+      const isCompared = compareIds.includes(item.id);
       const docs = item.documents || [];
       const checkedCount = docs.filter((_, i) => Boolean(docChecks[`${item.id}:${i}`])).length;
       const allReady = docs.length > 0 && checkedCount === docs.length;
@@ -724,7 +822,9 @@
           ${showExpandedPrep ? prepContent : `<details><summary>Document Checklist &amp; Eligibility Notes (${checkedCount}/${docs.length} Ready)</summary>${prepContent}</details>`}
           <div class="card-footer">
             <button type="button" class="btn-secondary" onclick="toggleSave('${escapeHtml(item.id)}')">${isSaved ? 'Saved &#9733;' : 'Save &#9734;'}</button>
+            <button type="button" class="btn-secondary btn-compare ${isCompared ? 'active' : ''}" onclick="toggleCompare('${escapeHtml(item.id)}')">${isCompared ? 'Comparing &#10003;' : 'Compare'}</button>
             <button type="button" class="btn-secondary" onclick="copyChecklist('${escapeHtml(item.id)}', this)">Copy Checklist</button>
+            <button type="button" class="btn-secondary" onclick="openDraftModal('${escapeHtml(item.id)}')">Draft Concept Note</button>
             <a class="btn-primary" style="text-decoration:none; padding:7px 14px; font-size:0.85rem;" href="${escapeHtml(item.official_url)}" target="_blank" rel="noopener noreferrer">Open Official Portal &#8599;</a>
           </div>
         </article>
@@ -770,6 +870,7 @@
       }
 
       const eff = data.effective_profile;
+      lastEffectiveProfile = eff;
       document.getElementById('inferred-info').textContent =
         `Active Profile: ${eff.sector} | ${eff.stage} | ${eff.state} | DPIIT: ${eff.dpiit_status}`;
 
@@ -863,8 +964,217 @@
         .replace(/"/g, '&quot;');
     }
 
+    function findSchemeById(id) {
+      return lastMatchResults.find(s => s.id === id) || allSchemes.find(s => s.id === id);
+    }
+
+    function toggleCompare(id) {
+      if (compareIds.includes(id)) {
+        compareIds = compareIds.filter(x => x !== id);
+      } else {
+        if (compareIds.length >= 3) {
+          compareIds = [...compareIds.slice(1), id];
+        } else {
+          compareIds = [...compareIds, id];
+        }
+      }
+      updateCompareBar();
+      if (lastMatchResults.length) renderMatchCards();
+      renderDirectory();
+    }
+
+    function clearCompare() {
+      compareIds = [];
+      updateCompareBar();
+      if (lastMatchResults.length) renderMatchCards();
+      renderDirectory();
+    }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('compare-bar');
+      const txt = document.getElementById('compare-bar-text');
+      const btn = document.getElementById('compare-now-btn');
+      if (!compareIds.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const names = compareIds.map(id => (findSchemeById(id) || {}).name || id).join(' vs ');
+      txt.textContent = `Compare (${compareIds.length}/3): ${names}`;
+      btn.disabled = compareIds.length < 2;
+      btn.style.opacity = compareIds.length < 2 ? '0.6' : '1';
+    }
+
+    function openCompareModal() {
+      if (compareIds.length < 2) return;
+      const items = compareIds.map(findSchemeById).filter(Boolean);
+      const headers = items.map(it => `<th>${escapeHtml(it.name)}</th>`).join('');
+      const row = (label, fn) => `<tr><th>${label}</th>${items.map(it => `<td>${fn(it)}</td>`).join('')}</tr>`;
+      const html = `
+        <table class="compare-table">
+          <thead><tr><th>Criteria</th>${headers}</tr></thead>
+          <tbody>
+            ${row('Ministry / Body', it => escapeHtml(it.ministry))}
+            ${row('Verdict / Fit', it => it.verdict ? `<strong>${escapeHtml(it.verdict)}</strong> (${it.match_score}%)` : 'Directory View')}
+            ${row('Support Type', it => escapeHtml(it.support_type))}
+            ${row('Max Funding', it => `<strong>${escapeHtml(it.funding_range)}</strong>`)}
+            ${row('DPIIT Required?', it => it.dpiit_required ? 'Yes' : 'No')}
+            ${row('Eligible Stages', it => escapeHtml((it.stages || []).join(', ')))}
+            ${row('State Scope', it => escapeHtml(it.state_scope))}
+            ${row('Application Window', it => escapeHtml(it.window_status))}
+            ${row('Docs Ready', it => {
+              const docs = it.documents || [];
+              const ready = docs.filter((_, i) => Boolean(docChecks[`${it.id}:${i}`])).length;
+              return `${ready}/${docs.length} ready<ul style="margin:4px 0 0 16px;padding:0;">${docs.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`;
+            })}
+            ${row('Official Portal', it => `<a href="${escapeHtml(it.official_url)}" target="_blank" rel="noopener noreferrer">Open Portal &#8599;</a>`)}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('compare-modal-body').innerHTML = html;
+      document.getElementById('compare-modal').classList.remove('hidden');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compare-modal').classList.add('hidden');
+    }
+
+    function openDraftModal(schemeId) {
+      const item = findSchemeById(schemeId);
+      if (!item) return;
+      activeDraftSchemeId = schemeId;
+      const vision = document.getElementById('vision-input').value.trim() || '[Describe your startup problem, product, and target customers here]';
+      const prof = lastEffectiveProfile || {
+        sector: document.getElementById('sector-select').value,
+        stage: document.getElementById('stage-select').value,
+        state: document.getElementById('state-select').value,
+        dpiit_status: document.getElementById('dpiit-select').value,
+      };
+      const reasons = (item.reasons && item.reasons.length)
+        ? item.reasons.map(r => `- ${r}`).join('\n')
+        : `- Targets ${item.support_type} (${item.funding_range}) for ${(item.stages || []).join(', ')} stages.`;
+      const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
+
+      const draft = [
+        `GRANT APPLICATION CONCEPT NOTE (DRAFT)`,
+        `==================================================`,
+        `1. SCHEME & FUNDING REQUESTED`,
+        `- Scheme: ${item.name}`,
+        `- Ministry / Agency: ${item.ministry}`,
+        `- Support & Cap: ${item.support_type} | ${item.funding_range}`,
+        `- Official Portal: ${item.official_url}`,
+        ``,
+        `2. STARTUP PROFILE`,
+        `- Sector: ${prof.sector}`,
+        `- Current Stage: ${prof.stage}`,
+        `- Location / State: ${prof.state}`,
+        `- DPIIT Recognition: ${prof.dpiit_status}`,
+        ``,
+        `3. PROBLEM STATEMENT & PROPOSED INNOVATION`,
+        `${vision}`,
+        ``,
+        `4. WHY THIS FITS ${item.name.toUpperCase()}`,
+        `- Scheme Focus: ${item.summary}`,
+        `- Eligibility Notes: ${item.eligibility_notes}`,
+        reasons,
+        ``,
+        `5. PROPOSED GRANT UTILIZATION PLAN (EDIT AMOUNTS)`,
+        `- Product / Prototype / R&D Engineering: Rs. [______]`,
+        `- Pilot Testing / Field Validation: Rs. [______]`,
+        `- Cloud, Lab / Equipment & Compliance: Rs. [______]`,
+        `- Total Requested: Rs. [______] (within ${item.funding_range})`,
+        ``,
+        `6. 6-MONTH MILESTONE PLAN`,
+        `- Months 1-2: Finalize technical architecture / prototype build`,
+        `- Months 3-4: Run pilot trials & collect user/field validation data`,
+        `- Months 5-6: Commercial readiness, compliance & utilization report`,
+        ``,
+        `7. DOCUMENTS TO ATTACH`,
+        docs
+      ].join('\n');
+
+      document.getElementById('draft-modal-title').textContent = `1-Page Concept Note Draft — ${item.name}`;
+      document.getElementById('draft-textarea').value = draft;
+      document.getElementById('draft-copy-btn').textContent = 'Copy Draft';
+      document.getElementById('draft-modal').classList.remove('hidden');
+    }
+
+    function closeDraftModal() {
+      document.getElementById('draft-modal').classList.add('hidden');
+    }
+
+    async function copyDraftText(btn) {
+      const text = document.getElementById('draft-textarea').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Draft'; }, 1500);
+      } catch (_) {
+        btn.textContent = 'Copy Failed';
+      }
+    }
+
+    function downloadDraftText() {
+      const text = document.getElementById('draft-textarea').value;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeDraftSchemeId || 'grantmatch'}-concept-note.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDraftModal();
+        closeCompareModal();
+      }
+    });
+
     loadInitialData();
   </script>
+
+  <!-- Floating Compare Bar -->
+  <div id="compare-bar" class="compare-bar hidden">
+    <span id="compare-bar-text" class="compare-bar-text"></span>
+    <button type="button" id="compare-now-btn" class="btn-primary" style="background:#ffffff;color:#0b2e1f;padding:6px 12px;font-size:0.82rem;" onclick="openCompareModal()">Compare Side-by-Side</button>
+    <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.82rem;" onclick="clearCompare()">Clear</button>
+  </div>
+
+  <!-- Draft Concept Note Modal -->
+  <div id="draft-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeDraftModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="draft-modal-title">1-Page Concept Note Draft</h3>
+        <button type="button" class="btn-secondary" onclick="closeDraftModal()">Close &times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint" style="margin-top:0;">Edit the bracketed <code>[______]</code> budget figures and details below before copying or downloading.</p>
+        <textarea id="draft-textarea" class="draft-textarea"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="draft-copy-btn" class="btn-secondary" onclick="copyDraftText(this)">Copy Draft</button>
+        <button type="button" class="btn-primary" onclick="downloadDraftText()">Download .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Compare Modal -->
+  <div id="compare-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeCompareModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Side-by-Side Scheme Comparison</h3>
+        <button type="button" class="btn-secondary" onclick="closeCompareModal()">Close &times;</button>
+      </div>
+      <div id="compare-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeCompareModal()">Done</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
 
