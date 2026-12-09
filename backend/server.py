@@ -16,6 +16,7 @@ from backend.db import (
     list_schemes,
     list_sources,
     mark_scheme_verified,
+    update_opted_count,
 )
 from backend.matcher import match_schemes
 
@@ -72,6 +73,18 @@ class GrantMatchHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, {"items": list_sources(self.db_path)})
             return
 
+        if path.startswith("/api/schemes/") and path.endswith("/opt"):
+            parts = [p for p in path.split("/") if p]
+            if len(parts) == 4:
+                scheme_id = parts[2]
+                delta = 1 if int(data.get("delta", 1)) >= 0 else -1
+                new_count = update_opted_count(scheme_id, delta=delta, db_path=self.db_path)
+                if new_count is not None:
+                    self._send_json(HTTPStatus.OK, {"id": scheme_id, "opted_count": new_count})
+                else:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"detail": "Scheme not found"})
+                return
+
         self._send_json(HTTPStatus.NOT_FOUND, {"detail": "Not found"})
 
     def do_POST(self) -> None:  # noqa: N802
@@ -127,6 +140,18 @@ class GrantMatchHandler(BaseHTTPRequestHandler):
                 scheme_id = parts[2]
                 if mark_scheme_verified(scheme_id, self.db_path):
                     self._send_json(HTTPStatus.OK, {"status": "verified", "id": scheme_id})
+                else:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"detail": "Scheme not found"})
+                return
+
+        if path.startswith("/api/schemes/") and path.endswith("/opt"):
+            parts = [p for p in path.split("/") if p]
+            if len(parts) == 4:
+                scheme_id = parts[2]
+                delta = 1 if int(data.get("delta", 1)) >= 0 else -1
+                new_count = update_opted_count(scheme_id, delta=delta, db_path=self.db_path)
+                if new_count is not None:
+                    self._send_json(HTTPStatus.OK, {"id": scheme_id, "opted_count": new_count})
                 else:
                     self._send_json(HTTPStatus.NOT_FOUND, {"detail": "Scheme not found"})
                 return

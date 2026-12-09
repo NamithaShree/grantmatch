@@ -505,6 +505,25 @@
       background: #f8fafc;
       color: #0f5132;
     }
+    .adoption-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #eefbf3;
+      border: 1px solid #ccebd8;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      color: #0b3d26;
+      margin-bottom: 10px;
+    }
+    .btn-opted.active {
+      background: #0f5132;
+      color: #ffffff;
+      border-color: #0f5132;
+    }
   </style>
 </head>
 <body>
@@ -604,6 +623,10 @@
             <button class="chip" onclick="filterVerdict('ALL')">Show All</button>
             <button class="chip" onclick="filterVerdict('Potential Match')">Potential Matches Only</button>
             <button class="chip" onclick="filterVerdict('SAVED')">Saved (<span id="saved-count">0</span>)</button>
+            <select id="sort-select" onchange="renderMatchCards()" style="width:auto;padding:5px 10px;font-size:0.82rem;border-radius:999px;">
+              <option value="fit">Sort: Best Match Fit</option>
+              <option value="opted">Sort: Most Opted / Highest Scale</option>
+            </select>
           </div>
         </div>
         <div id="match-cards" class="cards-grid"></div>
@@ -686,6 +709,7 @@
     let lastMatchResults = [];
     let currentFilter = 'ALL';
     const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
+    const optedIds = new Set(JSON.parse(localStorage.getItem('gm_opted') || '[]'));
     const docChecks = JSON.parse(localStorage.getItem('gm_docs') || '{}');
     let lastEffectiveProfile = null;
     let compareIds = [];
@@ -727,6 +751,27 @@
       renderMatchCards();
     }
 
+    async function toggleOpted(id) {
+      const currentlyOpted = optedIds.has(id);
+      const delta = currentlyOpted ? -1 : 1;
+      const res = await fetch(`/api/schemes/${encodeURIComponent(id)}/opt`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ delta })
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (currentlyOpted) optedIds.delete(id);
+      else optedIds.add(id);
+      localStorage.setItem('gm_opted', JSON.stringify([...optedIds]));
+      [lastMatchResults, allSchemes].forEach(arr => {
+        const found = arr.find(s => s.id === id);
+        if (found) found.opted_count = data.opted_count;
+      });
+      if (lastMatchResults.length) renderMatchCards();
+      renderDirectory();
+    }
+
     function toggleDocCheck(schemeId, idx) {
       const key = `${schemeId}:${idx}`;
       docChecks[key] = !docChecks[key];
@@ -761,6 +806,7 @@
       const vClass = item.verdict === 'Potential Match' ? 'potential' : (item.verdict === 'More Info Needed' ? 'info' : 'ineligible');
       const vBadge = item.verdict === 'Potential Match' ? 'badge-ok' : (item.verdict === 'More Info Needed' ? 'badge-warn' : 'badge-no');
       const isSaved = savedIds.has(item.id);
+      const isOpted = optedIds.has(item.id);
       const isCompared = compareIds.includes(item.id);
       const docs = item.documents || [];
       const checkedCount = docs.filter((_, i) => Boolean(docChecks[`${item.id}:${i}`])).length;
@@ -817,11 +863,16 @@
             <span><strong>Window:</strong> ${escapeHtml(item.window_status)}</span>
             <span><strong>Last Verified:</strong> ${escapeHtml(item.last_verified)}</span>
           </div>
+          <div class="adoption-row">
+            <span><strong>Official Scale:</strong> ${escapeHtml(item.adoption_scale || 'Official count not publicly disclosed')}</span>
+            <span><strong>App Users Opted:</strong> ${Number(item.opted_count || 0)}</span>
+          </div>
           ${reasonsHtml}
           ${followupHtml}
           ${showExpandedPrep ? prepContent : `<details><summary>Document Checklist &amp; Eligibility Notes (${checkedCount}/${docs.length} Ready)</summary>${prepContent}</details>`}
           <div class="card-footer">
             <button type="button" class="btn-secondary" onclick="toggleSave('${escapeHtml(item.id)}')">${isSaved ? 'Saved &#9733;' : 'Save &#9734;'}</button>
+            <button type="button" class="btn-secondary btn-opted ${isOpted ? 'active' : ''}" onclick="toggleOpted('${escapeHtml(item.id)}')">${isOpted ? 'Opted &#10003;' : 'I Opted'} (${Number(item.opted_count || 0)})</button>
             <button type="button" class="btn-secondary btn-compare ${isCompared ? 'active' : ''}" onclick="toggleCompare('${escapeHtml(item.id)}')">${isCompared ? 'Comparing &#10003;' : 'Compare'}</button>
             <button type="button" class="btn-secondary" onclick="copyChecklist('${escapeHtml(item.id)}', this)">Copy Checklist</button>
             <button type="button" class="btn-secondary" onclick="openDraftModal('${escapeHtml(item.id)}')">Draft Concept Note</button>
@@ -891,11 +942,21 @@
     }
 
     function renderMatchCards() {
-      let list = lastMatchResults;
+      let list = [...lastMatchResults];
       if (currentFilter === 'Potential Match') {
         list = list.filter(x => x.verdict === 'Potential Match');
       } else if (currentFilter === 'SAVED') {
         list = list.filter(x => savedIds.has(x.id));
+      }
+      const sortMode = (document.getElementById('sort-select') || {}).value || 'fit';
+      if (sortMode === 'opted') {
+        const verdictRank = { 'Potential Match': 0, 'More Info Needed': 1, 'Not Eligible': 2 };
+        list.sort((a, b) =>
+          (verdictRank[a.verdict] ?? 9) - (verdictRank[b.verdict] ?? 9) ||
+          (Number(b.opted_count || 0) - Number(a.opted_count || 0)) ||
+          (Number(b.adoption_rank || 0) - Number(a.adoption_rank || 0)) ||
+          (b.match_score - a.match_score)
+        );
       }
       const container = document.getElementById('match-cards');
       container.innerHTML = list.length ? list.map(x => cardHTML(x, true)).join('') : '<div class="panel">No schemes match the selected filter.</div>';

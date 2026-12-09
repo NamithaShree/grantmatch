@@ -57,10 +57,23 @@ def init_db(db_path: Path | str = DEFAULT_DB_PATH) -> None:
                 official_url TEXT NOT NULL,
                 source_id TEXT NOT NULL,
                 last_verified TEXT NOT NULL,
+                adoption_scale TEXT NOT NULL DEFAULT '',
+                adoption_rank INTEGER NOT NULL DEFAULT 0,
+                opted_count INTEGER NOT NULL DEFAULT 0,
                 FOREIGN KEY (source_id) REFERENCES sources(id)
             );
             """
         )
+
+        existing_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(schemes)").fetchall()
+        }
+        if "adoption_scale" not in existing_cols:
+            conn.execute("ALTER TABLE schemes ADD COLUMN adoption_scale TEXT NOT NULL DEFAULT ''")
+        if "adoption_rank" not in existing_cols:
+            conn.execute("ALTER TABLE schemes ADD COLUMN adoption_rank INTEGER NOT NULL DEFAULT 0")
+        if "opted_count" not in existing_cols:
+            conn.execute("ALTER TABLE schemes ADD COLUMN opted_count INTEGER NOT NULL DEFAULT 0")
 
         for src in SOURCES:
             conn.execute(
@@ -87,8 +100,9 @@ def init_db(db_path: Path | str = DEFAULT_DB_PATH) -> None:
                 INSERT OR IGNORE INTO schemes
                     (id, name, ministry, level, state_scope, sectors_json, stages_json,
                      support_type, funding_range, dpiit_required, window_status,
-                     summary, eligibility_notes, documents_json, official_url, source_id, last_verified)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     summary, eligibility_notes, documents_json, official_url, source_id,
+                     last_verified, adoption_scale, adoption_rank, opted_count)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
                 """,
                 (
                     sch["id"],
@@ -108,6 +122,20 @@ def init_db(db_path: Path | str = DEFAULT_DB_PATH) -> None:
                     sch["official_url"],
                     sch["source_id"],
                     sch["last_verified"],
+                    sch.get("adoption_scale", ""),
+                    int(sch.get("adoption_rank", 0)),
+                ),
+            )
+            conn.execute(
+                """
+                UPDATE schemes
+                SET adoption_scale = ?, adoption_rank = ?
+                WHERE id = ? AND (adoption_scale = '' OR adoption_rank = 0)
+                """,
+                (
+                    sch.get("adoption_scale", ""),
+                    int(sch.get("adoption_rank", 0)),
+                    sch["id"],
                 ),
             )
 
@@ -132,6 +160,9 @@ def _row_to_scheme(row: sqlite3.Row) -> dict[str, Any]:
         "official_url": row["official_url"],
         "source_id": row["source_id"],
         "last_verified": row["last_verified"],
+        "adoption_scale": row["adoption_scale"],
+        "adoption_rank": row["adoption_rank"],
+        "opted_count": row["opted_count"],
     }
 
 
@@ -197,4 +228,22 @@ def mark_scheme_verified(scheme_id: str, db_path: Path | str = DEFAULT_DB_PATH) 
             (today, scheme_id),
         )
         return cur.rowcount > 0
+
+
+def update_opted_count(
+    scheme_id: str, delta: int = 1, db_path: Path | str = DEFAULT_DB_PATH
+) -> int | None:
+    """Adjust a scheme's in-app opted_count (clamped at 0) and return the new count."""
+    step = 1 if delta >= 0 else -1
+    with get_connection(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE schemes SET opted_count = MAX(0, opted_count + ?) WHERE id = ?",
+            (step, scheme_id),
+        )
+        if cur.rowcount == 0:
+            return None
+        row = conn.execute(
+            "SELECT opted_count FROM schemes WHERE id = ?", (scheme_id,)
+        ).fetchone()
+        return int(row["opted_count"]) if row else None
 

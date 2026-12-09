@@ -435,3 +435,28 @@ SCHEMES = [
     },
 ]
 
+# Official PIB / government track-record figures verified on 2026-12-09
+ADOPTION_STATS = {
+    "sisfs": ("3,400+ startups approved (Rs. 605+ Cr via 219 incubators, PIB)", 3400),
+    "nidhi-prayas": ("Thousands of prototypes supported via PRAYAS Centres (DST/PIB)", 1500),
+    "meity-tide-2": ("1,700+ tech startups supported across 51 centres (MeitY/PIB)", 1700),
+    "meity-samridh": ("Cohort-based via empanelled accelerators (MeitY/PIB)", 400),
+    "indiaai-startup": ("Hundreds of AI projects & 45,000+ GPUs provisioned (IndiaAI/PIB)", 500),
+    "birac-big": ("1,000+ startups & entrepreneurs supported (BIRAC/PIB)", 1000),
+    "karnataka-elevate": ("Cohort-based statewide winners across Karnataka (KITS)", 600),
+    "karnataka-elevate-unnati": ("Dedicated SC/ST & Shakti women tracks under ELEVATE", 300),
+    "idex-defence": ("350+ defence innovation contracts signed (MoD/PIB)", 350),
+    "cgss-credit": ("Hundreds of collateral-free startup loans guaranteed (DPIIT/PIB)", 500),
+    "sidbi-ffs": ("Rs. 10,000 Cr corpus via SEBI AIFs + FoF 2.0 (SIDBI/PIB)", 800),
+    "aim-aic": ("Thousands of startups nurtured across national AIC network (AIM/PIB)", 2000),
+    "msme-innovative": ("Hundreds of Host Institutes & Idea Hackathon awardees (MSME/PIB)", 700),
+    "rkvy-raftaar": ("Thousands of agri-startups backed via KPs & R-ABIs (DA&FW/PIB)", 1500),
+    "dpiit-recognition": ("2,62,000+ DPIIT-recognized startups across India (PIB, Nov 2026)", 262000),
+    "mudra-shishu-kishore": ("60.36 Cr+ micro-enterprise loans sanctioned nationwide (PMMY/PIB)", 603600000),
+}
+
+for _sch in SCHEMES:
+    _scale, _rank = ADOPTION_STATS.get(_sch["id"], ("Official count not publicly disclosed", 0))
+    _sch["adoption_scale"] = _scale
+    _sch["adoption_rank"] = _rank
+

@@ -157,6 +157,27 @@ class GrantMatchTests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as ctx_404:
                 urllib.request.urlopen(missing_verify)
             self.assertEqual(ctx_404.exception.code, 404)
+
+            # POST /api/schemes/<id>/opt increments and decrements opted_count
+            opt_inc = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/schemes/sisfs/opt",
+                data=json.dumps({"delta": 1}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(opt_inc) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(json.loads(resp.read())["opted_count"], 1)
+
+            opt_dec = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/schemes/sisfs/opt",
+                data=json.dumps({"delta": -1}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(opt_dec) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(json.loads(resp.read())["opted_count"], 0)
         finally:
             server.shutdown()
             server.server_close()
