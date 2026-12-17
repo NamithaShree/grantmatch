@@ -29,8 +29,8 @@ class GrantMatchTests(unittest.TestCase):
         init_db(self.db_path)
         schemes = list_schemes(self.db_path)
         sources = list_sources(self.db_path)
-        self.assertEqual(len(schemes), 16)
-        self.assertEqual(len(sources), 6)
+        self.assertEqual(len(schemes), 22)
+        self.assertEqual(len(sources), 12)
 
     def test_vision_extraction_detects_karnataka_agritech_prototype(self) -> None:
         inferred = extract_profile_from_vision(
@@ -100,10 +100,10 @@ class GrantMatchTests(unittest.TestCase):
             # GET /api/schemes & /api/sources
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/schemes") as resp:
                 self.assertEqual(resp.status, 200)
-                self.assertEqual(len(json.loads(resp.read())["items"]), 16)
+                self.assertEqual(len(json.loads(resp.read())["items"]), 22)
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/sources") as resp:
                 self.assertEqual(resp.status, 200)
-                self.assertEqual(len(json.loads(resp.read())["items"]), 6)
+                self.assertEqual(len(json.loads(resp.read())["items"]), 12)
 
             # POST /api/match validation error (<10 chars)
             bad_req = urllib.request.Request(
@@ -116,7 +116,40 @@ class GrantMatchTests(unittest.TestCase):
                 urllib.request.urlopen(bad_req)
             self.assertEqual(ctx.exception.code, 400)
 
-            # POST /api/schemes creates a custom scheme
+            # POST /api/schemes without admin token returns 401
+            unauth_create = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/schemes",
+                data=json.dumps({"id": "unauth-test"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx_401:
+                urllib.request.urlopen(unauth_create)
+            self.assertEqual(ctx_401.exception.code, 401)
+
+            # POST /api/admin/login with wrong password returns 401
+            bad_login = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/admin/login",
+                data=json.dumps({"username": "admin", "password": "wrong"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx_bad_login:
+                urllib.request.urlopen(bad_login)
+            self.assertEqual(ctx_bad_login.exception.code, 401)
+
+            # POST /api/admin/login with valid credentials returns token
+            ok_login = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/admin/login",
+                data=json.dumps({"username": "admin", "password": "grantmatch123"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(ok_login) as resp:
+                self.assertEqual(resp.status, 200)
+                admin_token = json.loads(resp.read())["token"]
+
+            # POST /api/schemes creates a custom scheme when authorized
             create_req = urllib.request.Request(
                 f"http://127.0.0.1:{port}/api/schemes",
                 data=json.dumps({
@@ -129,7 +162,7 @@ class GrantMatchTests(unittest.TestCase):
                     "eligibility_notes": "Must be a test startup.",
                     "official_url": "https://example.gov.in",
                 }).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", "X-Admin-Token": admin_token},
                 method="POST",
             )
             with urllib.request.urlopen(create_req) as resp:
@@ -140,7 +173,7 @@ class GrantMatchTests(unittest.TestCase):
             verify_req = urllib.request.Request(
                 f"http://127.0.0.1:{port}/api/schemes/test-custom-grant/verify",
                 data=b"{}",
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", "X-Admin-Token": admin_token},
                 method="POST",
             )
             with urllib.request.urlopen(verify_req) as resp:
@@ -151,7 +184,7 @@ class GrantMatchTests(unittest.TestCase):
             missing_verify = urllib.request.Request(
                 f"http://127.0.0.1:{port}/api/schemes/does-not-exist/verify",
                 data=b"{}",
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json", "X-Admin-Token": admin_token},
                 method="POST",
             )
             with self.assertRaises(urllib.error.HTTPError) as ctx_404:
@@ -245,6 +278,20 @@ class GrantMatchTests(unittest.TestCase):
         self.assertEqual(by_id_res["sisfs"]["followup_questions"], [])
         self.assertEqual(by_id_res["karnataka-elevate"]["verdict"], "Not Eligible")
         self.assertEqual(by_id_res["karnataka-elevate"]["followup_questions"], [])
+
+    def test_multi_state_vision_detection(self) -> None:
+        self.assertEqual(
+            extract_profile_from_vision("SaaS startup based in Pune, Maharashtra")["state"],
+            "Maharashtra",
+        )
+        self.assertEqual(
+            extract_profile_from_vision("Hardware prototype in Chennai, Tamil Nadu")["state"],
+            "Tamil Nadu",
+        )
+        self.assertEqual(
+            extract_profile_from_vision("AI startup in Hyderabad, Telangana")["state"],
+            "Telangana",
+        )
 
 
 if __name__ == "__main__":

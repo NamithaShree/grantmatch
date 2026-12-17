@@ -27,6 +27,17 @@ STAGE_KEYWORDS: dict[str, tuple[str, ...]] = {
 STAGE_ORDER = ["Idea", "Prototype", "MVP", "Early Revenue", "Growth"]
 
 
+STATE_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "Karnataka": ("karnataka", "bengaluru", "bangalore", "mysuru", "mysore", "hubballi", "mangaluru"),
+    "Maharashtra": ("maharashtra", "mumbai", "pune", "nagpur", "nashik", "thane"),
+    "Tamil Nadu": ("tamil nadu", "tamilnadu", "chennai", "coimbatore", "madurai", "trichy"),
+    "Telangana": ("telangana", "hyderabad", "warangal", "t-hub"),
+    "Kerala": ("kerala", "kochi", "cochin", "thiruvananthapuram", "trivandrum", "kozhikode"),
+    "Gujarat": ("gujarat", "ahmedabad", "surat", "vadodara", "gandhinagar", "rajkot"),
+    "Delhi NCR": ("delhi", "new delhi", "ncr", "noida", "gurugram", "gurgaon"),
+}
+
+
 def _tokenize(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 
@@ -50,8 +61,10 @@ def extract_profile_from_vision(vision: str) -> dict[str, str]:
             break
 
     detected_state = "All India"
-    if any(city in lower for city in ("karnataka", "bengaluru", "bangalore", "mysuru", "mysore", "hubballi", "mangaluru")):
-        detected_state = "Karnataka"
+    for state_name, cities in STATE_KEYWORDS.items():
+        if any(city in lower for city in cities):
+            detected_state = state_name
+            break
 
     return {
         "sector": detected_sector,

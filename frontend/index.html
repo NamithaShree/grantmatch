@@ -524,10 +524,231 @@
       color: #ffffff;
       border-color: #0f5132;
     }
+    .unlock-banner {
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: #78350f;
+    }
+    .roadmap-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .roadmap-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0b2e1f;
+      margin: 0 0 10px 0;
+    }
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .roadmap-step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-top: 3px solid #198754;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .roadmap-step-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #0f5132;
+      letter-spacing: 0.4px;
+    }
+    .roadmap-step-name {
+      font-weight: 700;
+      margin: 3px 0;
+      color: #111827;
+    }
+    .tracker-bar {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: #14532d;
+    }
+    .status-select-inline {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+    }
+    .auth-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #0b2e1f 0%, #14532d 55%, #ecfdf5 55%, #f4f7f5 100%);
+    }
+    .login-shell {
+      width: 100%;
+      max-width: 880px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 50px rgba(11, 46, 31, 0.22);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+    }
+    @media (max-width: 760px) {
+      .login-shell { grid-template-columns: 1fr; }
+    }
+    .login-brand {
+      background: linear-gradient(160deg, #0b2e1f, #0f5132);
+      color: #ffffff;
+      padding: 34px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .login-brand h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.4px;
+    }
+    .login-brand p {
+      margin: 0 0 20px 0;
+      font-size: 0.92rem;
+      color: #d1fae5;
+      line-height: 1.55;
+    }
+    .login-highlights {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #ecfdf5;
+    }
+    .login-highlights li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .login-form-side {
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+    .login-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .login-tab {
+      flex: 1;
+      padding: 13px 12px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .login-tab.active {
+      color: #0f5132;
+      background: #ffffff;
+      border-bottom-color: #0f5132;
+    }
+    .login-body {
+      padding: 26px 28px;
+      flex: 1;
+    }
+    .login-field {
+      margin-bottom: 13px;
+    }
+    @media print {
+      header, .chips, .form-grid, .actions-row, .summary-bar, .card-footer, .compare-bar, .modal-backdrop, .followup-box {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .scheme-card { break-inside: avoid; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <!-- STANDARD FULL-SCREEN LOGIN PAGE -->
+  <section id="login-page" class="login-page">
+    <div class="login-shell">
+      <div class="login-brand">
+        <div>
+          <h1>GrantMatch</h1>
+          <p>Turn your startup vision into matched Indian Central &amp; State government funding schemes in seconds.</p>
+          <ul class="login-highlights">
+            <li><span>&#10003;</span><span><strong>22 Verified Schemes:</strong> Central &amp; 7 State startup programs</span></li>
+            <li><span>&#10003;</span><span><strong>Zero Hallucinations:</strong> Deterministic rules &amp; official <code>.gov.in</code> links</span></li>
+            <li><span>&#10003;</span><span><strong>Action Ready:</strong> Checklists, comparison &amp; 1-page proposal drafts</span></li>
+          </ul>
+        </div>
+        <div style="font-size:0.76rem;color:#a7f3d0;margin-top:24px;">
+          Sign in to personalize your founder workspace, or continue as a guest anytime.
+        </div>
+      </div>
+
+      <div class="login-form-side">
+        <div class="login-tabs">
+          <button type="button" id="ltab-founder" class="login-tab active" onclick="switchLoginTab('founder')">Founder Sign-In</button>
+          <button type="button" id="ltab-admin" class="login-tab" onclick="switchLoginTab('admin')">Admin Sign-In</button>
+        </div>
+        <div class="login-body">
+          <div id="login-founder-pane">
+            <h2 style="margin:0 0 4px 0;font-size:1.15rem;color:#0b2e1f;">Sign in to your workspace</h2>
+            <p class="hint" style="margin-top:0;">Your name &amp; startup are saved locally to pre-fill drafts and track applications.</p>
+            <div class="login-field"><label for="founder-name">Your Name *</label><input type="text" id="founder-name" placeholder="e.g. Namitha" /></div>
+            <div class="login-field"><label for="founder-startup">Startup Name</label><input type="text" id="founder-startup" placeholder="e.g. AgroSense AI" /></div>
+            <div class="login-field"><label for="founder-email">Email (optional)</label><input type="email" id="founder-email" placeholder="founder@startup.in" /></div>
+            <button type="button" class="btn-primary" style="width:100%;margin-top:6px;" onclick="loginFounder()">Sign In to GrantMatch</button>
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="enterAsGuest()">Continue as Guest &rarr;</button>
+          </div>
+
+          <div id="login-admin-pane" class="hidden">
+            <h2 style="margin:0 0 4px 0;font-size:1.15rem;color:#0b2e1f;">Admin Portal Login</h2>
+            <p class="hint" style="margin-top:0;">Sign in to add curated schemes, verify dates, and run portal freshness checks.</p>
+            <div class="login-field"><label for="admin-user">Admin Username</label><input type="text" id="admin-user" value="admin" /></div>
+            <div class="login-field"><label for="admin-pass">Admin Password</label><input type="password" id="admin-pass" placeholder="Enter admin password" /></div>
+            <p class="hint" style="margin:0 0 12px 0;">Default local password: <code>grantmatch123</code> (override via <code>GRANTMATCH_ADMIN_PASS</code>).</p>
+            <button type="button" class="btn-primary" style="width:100%;" onclick="loginAdmin()">Sign In as Admin</button>
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="enterAsGuest()">Back / Continue as Guest &rarr;</button>
+          </div>
+          <div id="login-error" class="error-msg hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <header id="app-header" class="hidden">
     <div class="nav-wrap">
       <div>
         <h1 class="brand-title">GrantMatch</h1>
@@ -537,11 +758,14 @@
         <button class="tab-btn active" onclick="switchTab('matcher', this)">Vision Matcher</button>
         <button class="tab-btn" onclick="switchTab('directory', this)">All Schemes (<span id="total-count">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('admin', this)">Admin &amp; Source Log</button>
+        <div class="auth-pill" id="auth-pill">
+          <button type="button" class="tab-btn" style="background:#198754;border-color:#198754;color:#fff;" onclick="openLoginModal('founder')">Sign In</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main>
+  <main id="app-main" class="hidden">
     <!-- TAB 1: VISION MATCHER -->
     <section id="tab-matcher">
       <div class="panel">
@@ -588,8 +812,14 @@
             <select id="state-select">
               <option value="Auto">Auto-detect from vision</option>
               <option value="Karnataka">Karnataka</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Delhi NCR">Delhi NCR</option>
               <option value="All India">All India / Not Sure</option>
-              <option value="Other State">Outside Karnataka (Other State)</option>
+              <option value="Other State">Other State (Not Listed Above)</option>
             </select>
           </div>
           <div>
@@ -627,8 +857,12 @@
               <option value="fit">Sort: Best Match Fit</option>
               <option value="opted">Sort: Most Opted / Highest Scale</option>
             </select>
+            <button class="chip" onclick="window.print()">Print / PDF Shortlist</button>
           </div>
         </div>
+        <div id="unlock-banner" class="unlock-banner hidden"></div>
+        <div id="roadmap-box" class="roadmap-box hidden"></div>
+        <div id="tracker-bar" class="tracker-bar hidden"></div>
         <div id="match-cards" class="cards-grid"></div>
       </div>
     </section>
@@ -645,62 +879,80 @@
 
     <!-- TAB 3: ADMIN & SOURCE LICENCE LOG -->
     <section id="tab-admin" class="hidden">
-      <div class="panel">
-        <h2>Official Source &amp; Licence Register</h2>
-        <p class="hint">Every scheme links strictly to verified official portals. Short original factual summaries are stored without bulk-copying external PDFs or web pages.</p>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Source Name</th>
-                <th>Domain</th>
-                <th>Licence / Terms Policy</th>
-                <th>Last Checked</th>
-                <th>Approval Status</th>
-              </tr>
-            </thead>
-            <tbody id="sources-tbody"></tbody>
-          </table>
-        </div>
+      <div id="admin-gate" class="panel">
+        <h2>Admin Sign-In Required</h2>
+        <p class="hint">Because GrantMatch is publicly accessible, Admin sign-in protects scheme creation, verification updates, and live portal freshness checks.</p>
+        <button type="button" class="btn-primary" onclick="openLoginModal('admin')">Sign In as Admin</button>
       </div>
 
-      <div class="panel">
-        <h2>Add New Curated Scheme</h2>
-        <p class="hint">Add an official scheme record directly to the database.</p>
-        <div class="form-grid">
-          <div><label>ID (slug) *</label><input type="text" id="new-id" placeholder="e.g. karnataka-elevate-nx" /></div>
-          <div><label>Scheme Name *</label><input type="text" id="new-name" placeholder="e.g. Karnataka DeepTech Grant" /></div>
-          <div><label>Ministry / Dept *</label><input type="text" id="new-ministry" placeholder="e.g. Dept. of IT & BT" /></div>
-          <div>
-            <label>State Scope</label>
-            <select id="new-state">
-              <option value="All India">All India</option>
-              <option value="Karnataka">Karnataka</option>
-            </select>
+      <div id="admin-content" class="hidden">
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h2 style="margin:0;">Official Source &amp; Licence Register</h2>
+            <button type="button" id="freshness-btn" class="btn-primary" onclick="runFreshnessCheck()">Check Official Links &amp; Freshness</button>
           </div>
-          <div><label>Support Type *</label><input type="text" id="new-support" placeholder="e.g. Grant" /></div>
-          <div><label>Funding Range *</label><input type="text" id="new-amount" placeholder="e.g. Up to Rs. 25 Lakh" /></div>
-          <div><label>Official URL *</label><input type="url" id="new-url" placeholder="https://example.gov.in" /></div>
-          <div>
-            <label>Official Source *</label>
-            <select id="new-source"></select>
+          <p class="hint">Every scheme links strictly to verified official portals. Short original factual summaries are stored without bulk-copying external PDFs or web pages.</p>
+          <div id="freshness-results" class="hidden" style="margin-bottom:14px;"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Source Name</th>
+                  <th>Domain</th>
+                  <th>Licence / Terms Policy</th>
+                  <th>Last Checked</th>
+                  <th>Approval Status</th>
+                </tr>
+              </thead>
+              <tbody id="sources-tbody"></tbody>
+            </table>
           </div>
         </div>
-        <div style="margin-bottom:10px;">
-          <label>Plain-English Summary *</label>
-          <input type="text" id="new-summary" placeholder="2-line original summary of what the scheme offers..." />
+
+        <div class="panel">
+          <h2>Add New Curated Scheme</h2>
+          <p class="hint">Add an official scheme record directly to the database.</p>
+          <div class="form-grid">
+            <div><label>ID (slug) *</label><input type="text" id="new-id" placeholder="e.g. karnataka-elevate-nx" /></div>
+            <div><label>Scheme Name *</label><input type="text" id="new-name" placeholder="e.g. Karnataka DeepTech Grant" /></div>
+            <div><label>Ministry / Dept *</label><input type="text" id="new-ministry" placeholder="e.g. Dept. of IT & BT" /></div>
+            <div>
+              <label>State Scope</label>
+              <select id="new-state">
+                <option value="All India">All India</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Delhi NCR">Delhi NCR</option>
+              </select>
+            </div>
+            <div><label>Support Type *</label><input type="text" id="new-support" placeholder="e.g. Grant" /></div>
+            <div><label>Funding Range *</label><input type="text" id="new-amount" placeholder="e.g. Up to Rs. 25 Lakh" /></div>
+            <div><label>Official URL *</label><input type="url" id="new-url" placeholder="https://example.gov.in" /></div>
+            <div>
+              <label>Official Source *</label>
+              <select id="new-source"></select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Plain-English Summary *</label>
+            <input type="text" id="new-summary" placeholder="2-line original summary of what the scheme offers..." />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label>Eligibility Notes *</label>
+            <input type="text" id="new-elig" placeholder="Key eligibility requirements..." />
+          </div>
+          <button class="btn-primary" onclick="createScheme()">Save Scheme</button>
+          <span id="admin-msg" style="margin-left:10px; font-size:0.86rem; font-weight:600;"></span>
         </div>
-        <div style="margin-bottom:12px;">
-          <label>Eligibility Notes *</label>
-          <input type="text" id="new-elig" placeholder="Key eligibility requirements..." />
-        </div>
-        <button class="btn-primary" onclick="createScheme()">Save Scheme</button>
-        <span id="admin-msg" style="margin-left:10px; font-size:0.86rem; font-weight:600;"></span>
       </div>
     </section>
   </main>
 
-  <div class="disclaimer">
+  <div id="app-disclaimer" class="disclaimer hidden">
     <strong>Disclaimer:</strong> GrantMatch is an informational discovery tool. It does not represent any government agency, guarantee eligibility or funding approval, or submit applications on your behalf. Always verify final rules and deadlines on the linked official <code>.gov.in</code> portal.
   </div>
 
@@ -711,6 +963,10 @@
     const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
     const optedIds = new Set(JSON.parse(localStorage.getItem('gm_opted') || '[]'));
     const docChecks = JSON.parse(localStorage.getItem('gm_docs') || '{}');
+    const appStatus = JSON.parse(localStorage.getItem('gm_app_status') || '{}');
+    let founderProfile = JSON.parse(localStorage.getItem('gm_founder') || 'null');
+    let adminToken = sessionStorage.getItem('gm_admin_token') || '';
+    let adminUser = sessionStorage.getItem('gm_admin_user') || '';
     let lastEffectiveProfile = null;
     let compareIds = [];
     let activeDraftSchemeId = null;
@@ -733,6 +989,7 @@
     }
 
     async function loadInitialData() {
+      updateAuthUI();
       const [schRes, srcRes] = await Promise.all([fetch('/api/schemes'), fetch('/api/sources')]);
       const schData = await schRes.json();
       const srcData = await srcRes.json();
@@ -741,6 +998,12 @@
       document.getElementById('saved-count').textContent = savedIds.size;
       renderDirectory();
       renderSources(srcData.items || []);
+    }
+
+    function setAppStatus(id, status) {
+      appStatus[id] = status;
+      localStorage.setItem('gm_app_status', JSON.stringify(appStatus));
+      if (lastMatchResults.length) renderMatchCards();
     }
 
     function toggleSave(id) {
@@ -872,6 +1135,9 @@
           ${showExpandedPrep ? prepContent : `<details><summary>Document Checklist &amp; Eligibility Notes (${checkedCount}/${docs.length} Ready)</summary>${prepContent}</details>`}
           <div class="card-footer">
             <button type="button" class="btn-secondary" onclick="toggleSave('${escapeHtml(item.id)}')">${isSaved ? 'Saved &#9733;' : 'Save &#9734;'}</button>
+            ${isSaved ? `<select class="status-select-inline" aria-label="Application status" onchange="setAppStatus('${escapeHtml(item.id)}', this.value)">
+              ${['Shortlisted', 'Preparing Docs', 'Applied', 'Follow-up'].map(st => `<option value="${st}" ${(appStatus[item.id] || 'Shortlisted') === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>` : ''}
             <button type="button" class="btn-secondary btn-opted ${isOpted ? 'active' : ''}" onclick="toggleOpted('${escapeHtml(item.id)}')">${isOpted ? 'Opted &#10003;' : 'I Opted'} (${Number(item.opted_count || 0)})</button>
             <button type="button" class="btn-secondary btn-compare ${isCompared ? 'active' : ''}" onclick="toggleCompare('${escapeHtml(item.id)}')">${isCompared ? 'Comparing &#10003;' : 'Compare'}</button>
             <button type="button" class="btn-secondary" onclick="copyChecklist('${escapeHtml(item.id)}', this)">Copy Checklist</button>
@@ -941,7 +1207,104 @@
       renderMatchCards();
     }
 
+    function renderUnlockBanner() {
+      const el = document.getElementById('unlock-banner');
+      if (!lastEffectiveProfile || lastEffectiveProfile.dpiit_status === 'Yes') {
+        el.classList.add('hidden');
+        return;
+      }
+      const dpiitLocked = lastMatchResults.filter(x =>
+        x.verdict === 'More Info Needed' &&
+        (x.followup_questions || []).some(q => q.id === 'dpiit_status')
+      );
+      if (!dpiitLocked.length) {
+        el.classList.add('hidden');
+        return;
+      }
+      const names = dpiitLocked.slice(0, 3).map(s => s.name).join(', ');
+      el.innerHTML = `
+        <span><strong>Unlock More Funding:</strong> Getting <strong>DPIIT Recognition</strong> unlocks <strong>${dpiitLocked.length} more scheme(s)</strong> (${escapeHtml(names)}${dpiitLocked.length > 3 ? '...' : ''}).</span>
+        <button type="button" class="followup-btn" onclick="applyFollowup('dpiit_status', 'Yes')">Preview with DPIIT = Yes</button>
+      `;
+      el.classList.remove('hidden');
+    }
+
+    function renderRoadmap() {
+      const el = document.getElementById('roadmap-box');
+      const eligible = lastMatchResults.filter(x => x.verdict !== 'Not Eligible');
+      if (!eligible.length) {
+        el.classList.add('hidden');
+        return;
+      }
+      const pickFor = (stages, preferGrant) => {
+        const matches = eligible.filter(s => (s.stages || []).some(st => stages.includes(st)));
+        if (preferGrant) {
+          const grants = matches.filter(s => (s.support_type || '').toLowerCase().includes('grant'));
+          if (grants.length) return grants[0];
+        }
+        return matches[0] || null;
+      };
+      const step1 = pickFor(['Idea', 'Prototype'], true);
+      const step2 = pickFor(['MVP', 'Prototype'], true);
+      const step3 = pickFor(['Early Revenue', 'Growth'], false);
+      const steps = [
+        { tag: 'Step 1 · Now (Idea / Prototype)', item: step1 },
+        { tag: 'Step 2 · Next (PoC / Validation)', item: step2 && step2.id !== (step1 && step1.id) ? step2 : (eligible.find(s => s.id !== (step1 && step1.id)) || step2) },
+        { tag: 'Step 3 · Scale (Growth / Credit)', item: step3 && step3.id !== (step1 && step1.id) ? step3 : (eligible.find(s => !(s.support_type || '').toLowerCase().includes('grant')) || step3) },
+      ].filter(x => x.item);
+
+      if (!steps.length) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.innerHTML = `
+        <p class="roadmap-title">Recommended 3-Step Funding Roadmap</p>
+        <div class="roadmap-grid">
+          ${steps.map(st => `
+            <div class="roadmap-step">
+              <div class="roadmap-step-tag">${st.tag}</div>
+              <div class="roadmap-step-name">${escapeHtml(st.item.name)}</div>
+              <div style="color:#4b5563;">${escapeHtml(st.item.support_type)} &middot; ${escapeHtml(st.item.funding_range)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      el.classList.remove('hidden');
+    }
+
+    function renderTrackerBar() {
+      const el = document.getElementById('tracker-bar');
+      if (currentFilter !== 'SAVED' || !savedIds.size) {
+        el.classList.add('hidden');
+        return;
+      }
+      const counts = { Shortlisted: 0, 'Preparing Docs': 0, Applied: 0, 'Follow-up': 0 };
+      let totalDocs = 0;
+      let readyDocs = 0;
+      savedIds.forEach(id => {
+        const st = appStatus[id] || 'Shortlisted';
+        counts[st] = (counts[st] || 0) + 1;
+        const sch = findSchemeById(id);
+        if (sch && sch.documents) {
+          totalDocs += sch.documents.length;
+          readyDocs += sch.documents.filter((_, i) => Boolean(docChecks[`${id}:${i}`])).length;
+        }
+      });
+      el.innerHTML = `
+        <span><strong>My Applications Tracker (${savedIds.size} Saved):</strong></span>
+        <span>Shortlisted: <strong>${counts.Shortlisted}</strong></span>
+        <span>Preparing Docs: <strong>${counts['Preparing Docs']}</strong></span>
+        <span>Applied: <strong>${counts.Applied}</strong></span>
+        <span>Follow-up: <strong>${counts['Follow-up']}</strong></span>
+        <span>Overall Docs Ready: <strong>${readyDocs}/${totalDocs}</strong></span>
+      `;
+      el.classList.remove('hidden');
+    }
+
     function renderMatchCards() {
+      renderUnlockBanner();
+      renderRoadmap();
+      renderTrackerBar();
       let list = [...lastMatchResults];
       if (currentFilter === 'Potential Match') {
         list = list.filter(x => x.verdict === 'Potential Match');
@@ -1003,7 +1366,7 @@
       };
       const res = await fetch('/api/schemes', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'X-Admin-Token': adminToken},
         body: JSON.stringify(payload)
       });
       const data = await res.json();
@@ -1015,6 +1378,164 @@
       msg.style.color = '#166534';
       msg.textContent = 'Scheme saved cleanly!';
       await loadInitialData();
+    }
+
+    async function runFreshnessCheck() {
+      const btn = document.getElementById('freshness-btn');
+      const out = document.getElementById('freshness-results');
+      btn.disabled = true;
+      btn.textContent = 'Checking portals...';
+      try {
+        const res = await fetch('/api/admin/check-freshness', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-Admin-Token': adminToken},
+          body: '{}'
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          out.innerHTML = `<p class="error-msg">${escapeHtml(data.detail || 'Freshness check failed')}</p>`;
+          out.classList.remove('hidden');
+          return;
+        }
+        const rows = (data.items || []).map(it => `
+          <tr>
+            <td><strong>${escapeHtml(it.name)}</strong><br><a href="${escapeHtml(it.official_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;">${escapeHtml(it.official_url)}</a></td>
+            <td><span class="badge ${it.reachable ? 'badge-ok' : 'badge-warn'}">${escapeHtml(it.note)}</span></td>
+            <td>${escapeHtml(it.last_verified)}</td>
+            <td><button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="verifySchemeToday('${escapeHtml(it.id)}', this)">Mark Verified</button></td>
+          </tr>
+        `).join('');
+        out.innerHTML = `
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Scheme &amp; Official Portal</th><th>Link Status</th><th>Last Verified</th><th>Action</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+        out.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Official Links & Freshness';
+      }
+    }
+
+    async function verifySchemeToday(id, btn) {
+      const res = await fetch(`/api/schemes/${encodeURIComponent(id)}/verify`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Admin-Token': adminToken},
+        body: '{}'
+      });
+      if (res.ok) {
+        btn.textContent = 'Verified ✓';
+        btn.disabled = true;
+        await loadInitialData();
+      }
+    }
+
+    function updateAuthUI() {
+      const pill = document.getElementById('auth-pill');
+      const adminGate = document.getElementById('admin-gate');
+      const adminContent = document.getElementById('admin-content');
+      const hasEntered = Boolean(adminToken || founderProfile || sessionStorage.getItem('gm_entered') === '1');
+
+      document.getElementById('login-page').classList.toggle('hidden', hasEntered);
+      document.getElementById('app-header').classList.toggle('hidden', !hasEntered);
+      document.getElementById('app-main').classList.toggle('hidden', !hasEntered);
+      document.getElementById('app-disclaimer').classList.toggle('hidden', !hasEntered);
+
+      if (adminToken) {
+        pill.innerHTML = `<span style="font-size:0.8rem;color:#cdebd8;">Admin: <strong>${escapeHtml(adminUser || 'admin')}</strong></span><button type="button" class="tab-btn" onclick="logoutSession()">Sign Out</button>`;
+        adminGate.classList.add('hidden');
+        adminContent.classList.remove('hidden');
+      } else if (founderProfile) {
+        pill.innerHTML = `<span style="font-size:0.8rem;color:#cdebd8;">Hi, <strong>${escapeHtml(founderProfile.name)}</strong></span><button type="button" class="tab-btn" onclick="openLoginModal('admin')">Admin</button><button type="button" class="tab-btn" onclick="logoutSession()">Sign Out</button>`;
+        adminGate.classList.remove('hidden');
+        adminContent.classList.add('hidden');
+      } else {
+        pill.innerHTML = `<button type="button" class="tab-btn" style="background:#198754;border-color:#198754;color:#fff;" onclick="openLoginModal('founder')">Sign In</button>`;
+        adminGate.classList.remove('hidden');
+        adminContent.classList.add('hidden');
+      }
+    }
+
+    function openLoginModal(tab = 'founder') {
+      switchLoginTab(tab);
+      document.getElementById('login-error').classList.add('hidden');
+      if (founderProfile) {
+        document.getElementById('founder-name').value = founderProfile.name || '';
+        document.getElementById('founder-startup').value = founderProfile.startup || '';
+        document.getElementById('founder-email').value = founderProfile.email || '';
+      }
+      sessionStorage.removeItem('gm_entered');
+      document.getElementById('login-page').classList.remove('hidden');
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('app-main').classList.add('hidden');
+      document.getElementById('app-disclaimer').classList.add('hidden');
+    }
+
+    function enterAsGuest() {
+      sessionStorage.setItem('gm_entered', '1');
+      updateAuthUI();
+    }
+
+    function switchLoginTab(tab) {
+      document.getElementById('ltab-founder').classList.toggle('active', tab === 'founder');
+      document.getElementById('ltab-admin').classList.toggle('active', tab === 'admin');
+      document.getElementById('login-founder-pane').classList.toggle('hidden', tab !== 'founder');
+      document.getElementById('login-admin-pane').classList.toggle('hidden', tab !== 'admin');
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    function loginFounder() {
+      const name = document.getElementById('founder-name').value.trim();
+      const startup = document.getElementById('founder-startup').value.trim();
+      const email = document.getElementById('founder-email').value.trim();
+      const err = document.getElementById('login-error');
+      if (!name) {
+        err.textContent = 'Please enter your name to sign in.';
+        err.classList.remove('hidden');
+        return;
+      }
+      founderProfile = { name, startup, email };
+      localStorage.setItem('gm_founder', JSON.stringify(founderProfile));
+      sessionStorage.setItem('gm_entered', '1');
+      updateAuthUI();
+    }
+
+    async function loginAdmin() {
+      const username = document.getElementById('admin-user').value.trim();
+      const password = document.getElementById('admin-pass').value;
+      const err = document.getElementById('login-error');
+      err.classList.add('hidden');
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.detail || 'Invalid admin credentials';
+        err.classList.remove('hidden');
+        return;
+      }
+      adminToken = data.token;
+      adminUser = data.user;
+      sessionStorage.setItem('gm_admin_token', adminToken);
+      sessionStorage.setItem('gm_admin_user', adminUser);
+      sessionStorage.setItem('gm_entered', '1');
+      updateAuthUI();
+    }
+
+    function logoutSession() {
+      adminToken = '';
+      adminUser = '';
+      founderProfile = null;
+      sessionStorage.removeItem('gm_admin_token');
+      sessionStorage.removeItem('gm_admin_user');
+      sessionStorage.removeItem('gm_entered');
+      localStorage.removeItem('gm_founder');
+      updateAuthUI();
     }
 
     function escapeHtml(str) {
@@ -1116,6 +1637,9 @@
         : `- Targets ${item.support_type} (${item.funding_range}) for ${(item.stages || []).join(', ')} stages.`;
       const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
 
+      const founderLine = founderProfile
+        ? `- Founder / Startup: ${founderProfile.name}${founderProfile.startup ? ' (' + founderProfile.startup + ')' : ''}\n`
+        : '';
       const draft = [
         `GRANT APPLICATION CONCEPT NOTE (DRAFT)`,
         `==================================================`,
@@ -1126,7 +1650,7 @@
         `- Official Portal: ${item.official_url}`,
         ``,
         `2. STARTUP PROFILE`,
-        `- Sector: ${prof.sector}`,
+        `${founderLine}- Sector: ${prof.sector}`,
         `- Current Stage: ${prof.stage}`,
         `- Location / State: ${prof.state}`,
         `- DPIIT Recognition: ${prof.dpiit_status}`,
