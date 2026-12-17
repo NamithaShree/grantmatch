@@ -35,6 +35,10 @@ STATE_KEYWORDS: dict[str, tuple[str, ...]] = {
     "Kerala": ("kerala", "kochi", "cochin", "thiruvananthapuram", "trivandrum", "kozhikode"),
     "Gujarat": ("gujarat", "ahmedabad", "surat", "vadodara", "gandhinagar", "rajkot"),
     "Delhi NCR": ("delhi", "new delhi", "ncr", "noida", "gurugram", "gurgaon"),
+    "Rajasthan": ("rajasthan", "jaipur", "udaipur", "jodhpur", "kota"),
+    "Uttar Pradesh": ("uttar pradesh", "lucknow", "kanpur", "varanasi", "agra"),
+    "Odisha": ("odisha", "orissa", "bhubaneswar", "cuttack", "rourkela"),
+    "West Bengal": ("west bengal", "kolkata", "calcutta", "siliguri", "durgapur"),
 }
 
 

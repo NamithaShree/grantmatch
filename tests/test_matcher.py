@@ -29,8 +29,8 @@ class GrantMatchTests(unittest.TestCase):
         init_db(self.db_path)
         schemes = list_schemes(self.db_path)
         sources = list_sources(self.db_path)
-        self.assertEqual(len(schemes), 22)
-        self.assertEqual(len(sources), 12)
+        self.assertEqual(len(schemes), 32)
+        self.assertEqual(len(sources), 16)
 
     def test_vision_extraction_detects_karnataka_agritech_prototype(self) -> None:
         inferred = extract_profile_from_vision(
@@ -100,10 +100,10 @@ class GrantMatchTests(unittest.TestCase):
             # GET /api/schemes & /api/sources
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/schemes") as resp:
                 self.assertEqual(resp.status, 200)
-                self.assertEqual(len(json.loads(resp.read())["items"]), 22)
+                self.assertEqual(len(json.loads(resp.read())["items"]), 32)
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/sources") as resp:
                 self.assertEqual(resp.status, 200)
-                self.assertEqual(len(json.loads(resp.read())["items"]), 12)
+                self.assertEqual(len(json.loads(resp.read())["items"]), 16)
 
             # POST /api/match validation error (<10 chars)
             bad_req = urllib.request.Request(
