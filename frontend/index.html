@@ -1,929 +1,1047 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GrantMatch — Startup Vision to Government Scheme Discovery</title>
-  <style>
-    :root {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --ink: #111827;
-      --muted: #4b5563;
-      --border: #dce4df;
-      --primary: #0f5132;
-      --primary-hover: #0b3d26;
-      --primary-soft: #e7f3ec;
-      --accent: #0f766e;
-      --warn-bg: #fef3c7;
-      --warn-ink: #92400e;
-      --ok-bg: #dcfce7;
-      --ok-ink: #166534;
-      --no-bg: #f1f5f9;
-      --no-ink: #475569;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-    }
-    header {
-      background: #0b2e1f;
-      color: #fff;
-      padding: 14px 24px;
-      border-bottom: 3px solid #198754;
-    }
-    .nav-wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      margin: 0;
-    }
-    .brand-sub {
-      font-size: 0.8rem;
-      color: #b7e4c7;
-      margin: 2px 0 0 0;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: rgba(255,255,255,0.12);
-      color: #e2f5ea;
-      border: 1px solid rgba(255,255,255,0.18);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-    .tab-btn.active {
-      background: #ffffff;
-      color: #0b2e1f;
-    }
-    main {
-      max-width: 1120px;
-      margin: 22px auto;
-      padding: 0 18px 40px 18px;
-    }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .hidden { display: none !important; }
-    h2 {
-      margin: 0 0 6px 0;
-      font-size: 1.15rem;
-    }
-    .hint {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin: 0 0 14px 0;
-    }
-    textarea {
-      width: 100%;
-      min-height: 96px;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      resize: vertical;
-    }
-    textarea:focus, select:focus, input:focus {
-      outline: 2px solid var(--primary);
-      border-color: var(--primary);
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 14px 0;
-      align-items: center;
-    }
-    .chip-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .chip {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #b7dfc7;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .chip:hover { background: #d5ecdf; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 4px;
-    }
-    select, input[type="text"], input[type="url"] {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      background: #fff;
-    }
-    .actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #fff;
-      color: var(--ink);
-      border: 1px solid #cbd5e1;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .btn-secondary:hover { background: #f8fafc; }
-    .summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
-    .badge-no { background: var(--no-bg); color: var(--no-ink); }
-    .badge-score { background: #e0f2fe; color: #075985; }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    .scheme-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-    }
-    .scheme-card.potential { border-left: 5px solid #16a34a; }
-    .scheme-card.info { border-left: 5px solid #d97706; }
-    .scheme-card.ineligible { border-left: 5px solid #94a3b8; opacity: 0.86; }
-    .card-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .scheme-title {
-      font-size: 1.06rem;
-      font-weight: 700;
-      margin: 0;
-    }
-    .ministry {
-      font-size: 0.83rem;
-      color: var(--muted);
-      margin: 2px 0 8px 0;
-    }
-    .summary-text {
-      font-size: 0.92rem;
-      margin: 0 0 10px 0;
-      color: #1f2937;
-    }
-    .facts-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.83rem;
-      margin-bottom: 10px;
-    }
-    .followup-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin: 10px 0;
-    }
-    .followup-item {
-      margin-bottom: 8px;
-    }
-    .followup-item:last-child {
-      margin-bottom: 0;
-    }
-    .followup-prompt {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #92400e;
-      margin: 0 0 6px 0;
-    }
-    .followup-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .followup-btn {
-      background: #ffffff;
-      color: #78350f;
-      border: 1px solid #f59e0b;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .followup-btn:hover {
-      background: #fef3c7;
-    }
-    .reasons-list {
-      margin: 0 0 10px 0;
-      padding-left: 18px;
-      font-size: 0.85rem;
-    }
-    .reasons-list li.good { color: #166534; }
-    .reasons-list li.miss { color: #9a3412; }
-    .prep-box {
-      background: #f8fafc;
-      border: 1px solid #dbe4ee;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin: 10px 0;
-    }
-    .prep-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .prep-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #0f5132;
-      margin: 0;
-    }
-    .prep-count {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
-    }
-    .prep-count.ready {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .prep-req {
-      font-size: 0.83rem;
-      color: #374151;
-      margin: 0 0 8px 0;
-    }
-    .doc-checklist {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 6px 12px;
-    }
-    .doc-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      font-size: 0.83rem;
-      color: #1f2937;
-      cursor: pointer;
-    }
-    .doc-item input[type="checkbox"] {
-      margin-top: 3px;
-      accent-color: #0f5132;
-      cursor: pointer;
-    }
-    .doc-item.checked span {
-      text-decoration: line-through;
-      color: #6b7280;
-    }
-    .card-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
-    }
-    details {
-      font-size: 0.84rem;
-      margin-top: 6px;
-    }
-    details summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--primary);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-      vertical-align: top;
-    }
-    th {
-      background: #f1f5f9;
-      font-weight: 700;
-    }
-    .error-msg {
-      color: #b91c1c;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-top: 8px;
-    }
-    .disclaimer {
-      max-width: 1120px;
-      margin: 0 auto 76px auto;
-      padding: 0 18px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .btn-compare.active {
-      background: #0f5132;
-      color: #ffffff;
-      border-color: #0f5132;
-    }
-    .compare-bar {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0b2e1f;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      z-index: 900;
-      max-width: 94vw;
-    }
-    .compare-bar-text {
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 1000;
-    }
-    .modal-card {
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 900px;
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-    }
-    .modal-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .modal-header h3 {
-      margin: 0;
-      font-size: 1.05rem;
-      color: #0b2e1f;
-    }
-    .modal-body {
-      padding: 16px 18px;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .modal-footer {
-      padding: 12px 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .draft-textarea {
-      width: 100%;
-      min-height: 360px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
-      line-height: 1.5;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      resize: vertical;
-    }
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-    .compare-table th {
-      width: 170px;
-      background: #f8fafc;
-      color: #0f5132;
-    }
-    .adoption-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #eefbf3;
-      border: 1px solid #ccebd8;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      color: #0b3d26;
-      margin-bottom: 10px;
-    }
-    .btn-opted.active {
-      background: #0f5132;
-      color: #ffffff;
-      border-color: #0f5132;
-    }
-    .unlock-banner {
-      background: linear-gradient(90deg, #fffbeb, #fef3c7);
-      border: 1px solid #f59e0b;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.86rem;
-      color: #78350f;
-    }
-    .roadmap-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
-    .roadmap-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #0b2e1f;
-      margin: 0 0 10px 0;
-    }
-    .roadmap-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .roadmap-step {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-top: 3px solid #198754;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-    }
-    .roadmap-step-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #0f5132;
-      letter-spacing: 0.4px;
-    }
-    .roadmap-step-name {
-      font-weight: 700;
-      margin: 3px 0;
-      color: #111827;
-    }
-    .tracker-bar {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.84rem;
-      color: #14532d;
-    }
-    .status-select-inline {
-      width: auto;
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      border-radius: 6px;
-      border: 1px solid #94a3b8;
-      background: #fff;
-    }
-    .auth-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .login-page {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      background: linear-gradient(135deg, #0b2e1f 0%, #14532d 55%, #ecfdf5 55%, #f4f7f5 100%);
-    }
-    .login-shell {
-      width: 100%;
-      max-width: 880px;
-      background: #ffffff;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 22px 50px rgba(11, 46, 31, 0.22);
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-    }
-    @media (max-width: 760px) {
-      .login-shell { grid-template-columns: 1fr; }
-    }
-    .login-brand {
-      background: linear-gradient(160deg, #0b2e1f, #0f5132);
-      color: #ffffff;
-      padding: 34px 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .login-brand h1 {
-      margin: 0 0 8px 0;
-      font-size: 1.8rem;
-      letter-spacing: -0.4px;
-    }
-    .login-brand p {
-      margin: 0 0 20px 0;
-      font-size: 0.92rem;
-      color: #d1fae5;
-      line-height: 1.55;
-    }
-    .login-highlights {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 10px;
-      font-size: 0.85rem;
-      color: #ecfdf5;
-    }
-    .login-highlights li {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-    }
-    .login-form-side {
-      display: flex;
-      flex-direction: column;
-      background: #ffffff;
-    }
-    .login-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: #f8fafc;
-    }
-    .login-tab {
-      flex: 1;
-      padding: 13px 12px;
-      border: none;
-      background: transparent;
-      font-weight: 600;
-      font-size: 0.88rem;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-    .login-tab.active {
-      color: #0f5132;
-      background: #ffffff;
-      border-bottom-color: #0f5132;
-    }
-    .login-body {
-      padding: 26px 28px;
-      flex: 1;
-    }
-    .login-field {
-      margin-bottom: 13px;
-    }
-    @media print {
-      header, .chips, .form-grid, .actions-row, .summary-bar, .card-footer, .compare-bar, .modal-backdrop, .followup-box {
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GrantMatch — Startup Vision to Government Scheme Discovery</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5132'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='32' font-weight='bold' fill='%23ffffff'%3EGM%3C/text%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --bg: #f4f7f5;
+        --surface: #ffffff;
+        --ink: #111827;
+        --muted: #4b5563;
+        --border: #dce4df;
+        --primary: #0f5132;
+        --primary-hover: #0b3d26;
+        --primary-soft: #e7f3ec;
+        --accent: #0f766e;
+        --warn-bg: #fef3c7;
+        --warn-ink: #92400e;
+        --ok-bg: #dcfce7;
+        --ok-ink: #166534;
+        --no-bg: #f1f5f9;
+        --no-ink: #475569;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      header {
+        background: #0b2e1f;
+        color: #fff;
+        padding: 14px 24px;
+        border-bottom: 3px solid #198754;
+      }
+
+      .nav-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        margin: 0;
+      }
+
+      .brand-sub {
+        font-size: 0.8rem;
+        color: #b7e4c7;
+        margin: 2px 0 0 0;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tab-btn {
+        background: rgba(255, 255, 255, 0.12);
+        color: #e2f5ea;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .tab-btn.active {
+        background: #ffffff;
+        color: #0b2e1f;
+      }
+
+      main {
+        max-width: 1120px;
+        margin: 22px auto;
+        padding: 0 18px 40px 18px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+
+      .hidden {
         display: none !important;
       }
-      body { background: #fff; }
-      .scheme-card { break-inside: avoid; border: 1px solid #cbd5e1; margin-bottom: 12px; }
-    }
-  </style>
-</head>
-<body>
-  <!-- STANDARD FULL-SCREEN LOGIN PAGE -->
-  <section id="login-page" class="login-page">
-    <div class="login-shell">
-      <div class="login-brand">
+
+      h2 {
+        margin: 0 0 6px 0;
+        font-size: 1.15rem;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0 0 14px 0;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 96px;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+      }
+
+      textarea:focus,
+      select:focus,
+      input:focus {
+        outline: 2px solid var(--primary);
+        border-color: var(--primary);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0 14px 0;
+        align-items: center;
+      }
+
+      .chip-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .chip {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border: 1px solid #b7dfc7;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+
+      .chip:hover {
+        background: #d5ecdf;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 4px;
+      }
+
+      select,
+      input[type="text"],
+      input[type="url"] {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        background: #fff;
+      }
+
+      .actions-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-secondary {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid #cbd5e1;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-secondary:hover {
+        background: #f8fafc;
+      }
+
+      .summary-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .badge-ok {
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+      }
+
+      .badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+      }
+
+      .badge-no {
+        background: var(--no-bg);
+        color: var(--no-ink);
+      }
+
+      .badge-score {
+        background: #e0f2fe;
+        color: #075985;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .scheme-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+
+      .scheme-card.potential {
+        border-left: 5px solid #16a34a;
+      }
+
+      .scheme-card.info {
+        border-left: 5px solid #d97706;
+      }
+
+      .scheme-card.ineligible {
+        border-left: 5px solid #94a3b8;
+        opacity: 0.86;
+      }
+
+      .card-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .scheme-title {
+        font-size: 1.06rem;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .ministry {
+        font-size: 0.83rem;
+        color: var(--muted);
+        margin: 2px 0 8px 0;
+      }
+
+      .summary-text {
+        font-size: 0.92rem;
+        margin: 0 0 10px 0;
+        color: #1f2937;
+      }
+
+      .facts-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.83rem;
+        margin-bottom: 10px;
+      }
+
+      .followup-box {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin: 10px 0;
+      }
+
+      .followup-item {
+        margin-bottom: 8px;
+      }
+
+      .followup-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .followup-prompt {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #92400e;
+        margin: 0 0 6px 0;
+      }
+
+      .followup-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .followup-btn {
+        background: #ffffff;
+        color: #78350f;
+        border: 1px solid #f59e0b;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .followup-btn:hover {
+        background: #fef3c7;
+      }
+
+      .reasons-list {
+        margin: 0 0 10px 0;
+        padding-left: 18px;
+        font-size: 0.85rem;
+      }
+
+      .reasons-list li.good {
+        color: #166534;
+      }
+
+      .reasons-list li.miss {
+        color: #9a3412;
+      }
+
+      .prep-box {
+        background: #f8fafc;
+        border: 1px solid #dbe4ee;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin: 10px 0;
+      }
+
+      .prep-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .prep-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #0f5132;
+        margin: 0;
+      }
+
+      .prep-count {
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        color: #334155;
+      }
+
+      .prep-count.ready {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .prep-req {
+        font-size: 0.83rem;
+        color: #374151;
+        margin: 0 0 8px 0;
+      }
+
+      .doc-checklist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 6px 12px;
+      }
+
+      .doc-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: 0.83rem;
+        color: #1f2937;
+        cursor: pointer;
+      }
+
+      .doc-item input[type="checkbox"] {
+        margin-top: 3px;
+        accent-color: #0f5132;
+        cursor: pointer;
+      }
+
+      .doc-item.checked span {
+        text-decoration: line-through;
+        color: #6b7280;
+      }
+
+      .card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      details {
+        font-size: 0.84rem;
+        margin-top: 6px;
+      }
+
+      details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f1f5f9;
+        font-weight: 700;
+      }
+
+      .error-msg {
+        color: #b91c1c;
+        font-size: 0.86rem;
+        font-weight: 600;
+        margin-top: 8px;
+      }
+
+      .disclaimer {
+        max-width: 1120px;
+        margin: 0 auto 76px auto;
+        padding: 0 18px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .btn-compare.active {
+        background: #0f5132;
+        color: #ffffff;
+        border-color: #0f5132;
+      }
+
+      .compare-bar {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0b2e1f;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        z-index: 900;
+        max-width: 94vw;
+      }
+
+      .compare-bar-text {
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        z-index: 1000;
+      }
+
+      .modal-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        width: 100%;
+        max-width: 900px;
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      }
+
+      .modal-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .modal-header h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        color: #0b2e1f;
+      }
+
+      .modal-body {
+        padding: 16px 18px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .modal-footer {
+        padding: 12px 18px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .draft-textarea {
+        width: 100%;
+        min-height: 360px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        resize: vertical;
+      }
+
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+      }
+
+      .compare-table th {
+        width: 170px;
+        background: #f8fafc;
+        color: #0f5132;
+      }
+
+      .adoption-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: #eefbf3;
+        border: 1px solid #ccebd8;
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+        color: #0b3d26;
+        margin-bottom: 10px;
+      }
+
+      .btn-opted.active {
+        background: #0f5132;
+        color: #ffffff;
+        border-color: #0f5132;
+      }
+
+      .unlock-banner {
+        background: linear-gradient(90deg, #fffbeb, #fef3c7);
+        border: 1px solid #f59e0b;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.86rem;
+        color: #78350f;
+      }
+
+      .roadmap-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+      }
+
+      .roadmap-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0b2e1f;
+        margin: 0 0 10px 0;
+      }
+
+      .roadmap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+      }
+
+      .roadmap-step {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-top: 3px solid #198754;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.82rem;
+      }
+
+      .roadmap-step-tag {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #0f5132;
+        letter-spacing: 0.4px;
+      }
+
+      .roadmap-step-name {
+        font-weight: 700;
+        margin: 3px 0;
+        color: #111827;
+      }
+
+      .tracker-bar {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 0.84rem;
+        color: #14532d;
+      }
+
+      .status-select-inline {
+        width: auto;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #94a3b8;
+        background: #fff;
+      }
+
+      .auth-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: linear-gradient(135deg, #0b2e1f 0%, #14532d 55%, #ecfdf5 55%, #f4f7f5 100%);
+      }
+
+      .login-shell {
+        width: 100%;
+        max-width: 880px;
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 22px 50px rgba(11, 46, 31, 0.22);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+      }
+
+      @media (max-width: 760px) {
+        .login-shell {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .login-brand {
+        background: linear-gradient(160deg, #0b2e1f, #0f5132);
+        color: #ffffff;
+        padding: 34px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .login-brand h1 {
+        margin: 0 0 8px 0;
+        font-size: 1.8rem;
+        letter-spacing: -0.4px;
+      }
+
+      .login-brand p {
+        margin: 0 0 20px 0;
+        font-size: 0.92rem;
+        color: #d1fae5;
+        line-height: 1.55;
+      }
+
+      .login-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+        font-size: 0.85rem;
+        color: #ecfdf5;
+      }
+
+      .login-highlights li {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+      }
+
+      .login-form-side {
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+      }
+
+      .login-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        background: #f8fafc;
+      }
+
+      .login-tab {
+        flex: 1;
+        padding: 13px 12px;
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+
+      .login-tab.active {
+        color: #0f5132;
+        background: #ffffff;
+        border-bottom-color: #0f5132;
+      }
+
+      .login-body {
+        padding: 26px 28px;
+        flex: 1;
+      }
+
+      .login-field {
+        margin-bottom: 13px;
+      }
+      .budget-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      .budget-bar label {
+        margin: 0;
+        font-size: 0.83rem;
+        color: #0b2e1f;
+      }
+      .budget-bar input {
+        width: 110px;
+        padding: 6px 8px;
+      }
+      .audit-result-box {
+        margin-top: 14px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .audit-score-pill {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      @media print {
+
+        header,
+        .chips,
+        .form-grid,
+        .actions-row,
+        .summary-bar,
+        .card-footer,
+        .compare-bar,
+        .modal-backdrop,
+        .followup-box {
+          display: none !important;
+        }
+
+        body {
+          background: #fff;
+        }
+
+        .scheme-card {
+          break-inside: avoid;
+          border: 1px solid #cbd5e1;
+          margin-bottom: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- STANDARD FULL-SCREEN LOGIN PAGE -->
+    <section id="login-page" class="login-page">
+      <div class="login-shell">
+        <div class="login-brand">
+          <div>
+            <h1>GrantMatch</h1>
+            <p>Turn your startup vision into matched Indian Central &amp; State government funding schemes in seconds.
+            </p>
+            <ul class="login-highlights">
+              <li><span>&#10003;</span><span><strong>32 Verified Schemes:</strong> Central &amp; 11 State startup
+                  programs</span></li>
+              <li><span>&#10003;</span><span><strong>Zero Hallucinations:</strong> Deterministic rules &amp; official
+                  <code>.gov.in</code> links</span></li>
+              <li><span>&#10003;</span><span><strong>Action Ready:</strong> Checklists, comparison &amp; 1-page proposal
+                  drafts</span></li>
+            </ul>
+          </div>
+          <div style="font-size:0.76rem;color:#a7f3d0;margin-top:24px;">
+            Sign in to personalize your founder workspace, or continue as a guest anytime.
+          </div>
+        </div>
+
+        <div class="login-form-side">
+          <div class="login-tabs">
+            <button type="button" id="ltab-founder" class="login-tab active" onclick="switchLoginTab('founder')">Founder
+              Sign-In</button>
+            <button type="button" id="ltab-admin" class="login-tab" onclick="switchLoginTab('admin')">Admin
+              Sign-In</button>
+          </div>
+          <div class="login-body">
+            <form id="login-founder-pane" onsubmit="event.preventDefault(); loginFounder();">
+              <h2 style="margin:0 0 4px 0;font-size:1.15rem;color:#0b2e1f;">Sign in to your workspace</h2>
+              <p class="hint" style="margin-top:0;">Your name &amp; startup are saved locally to pre-fill drafts and
+                track applications.</p>
+              <div class="login-field"><label for="founder-name">Your Name *</label><input type="text" id="founder-name"
+                  placeholder="e.g. Namitha" /></div>
+              <div class="login-field"><label for="founder-startup">Startup Name</label><input type="text"
+                  id="founder-startup" placeholder="e.g. AgroSense AI" /></div>
+              <div class="login-field"><label for="founder-email">Email (optional)</label><input type="email"
+                  id="founder-email" placeholder="founder@startup.in" /></div>
+              <button type="submit" class="btn-primary" style="width:100%;margin-top:6px;">Sign
+                In to GrantMatch</button>
+              <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;"
+                onclick="enterAsGuest()">Continue as Guest &rarr;</button>
+            </form>
+
+            <form id="login-admin-pane" class="hidden" onsubmit="event.preventDefault(); loginAdmin();">
+              <h2 style="margin:0 0 4px 0;font-size:1.15rem;color:#0b2e1f;">Admin Portal Login</h2>
+              <p class="hint" style="margin-top:0;">Sign in to add curated schemes, verify dates, and run portal
+                freshness checks.</p>
+              <div class="login-field"><label for="admin-user">Admin Username</label><input type="text" id="admin-user"
+                  value="admin" autocomplete="username" /></div>
+              <div class="login-field"><label for="admin-pass">Admin Password</label><input type="password"
+                  id="admin-pass" placeholder="Enter admin password" autocomplete="current-password" /></div>
+              <p class="hint" style="margin:0 0 12px 0;">Default local password: <code>grantmatch123</code> (override
+                via <code>GRANTMATCH_ADMIN_PASS</code>).</p>
+              <button type="submit" class="btn-primary" style="width:100%;">Sign In as
+                Admin</button>
+              <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;"
+                onclick="enterAsGuest()">Back / Continue as Guest &rarr;</button>
+            </form>
+            <div id="login-error" class="error-msg hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <header id="app-header" class="hidden">
+      <div class="nav-wrap">
         <div>
-          <h1>GrantMatch</h1>
-          <p>Turn your startup vision into matched Indian Central &amp; State government funding schemes in seconds.</p>
-          <ul class="login-highlights">
-            <li><span>&#10003;</span><span><strong>32 Verified Schemes:</strong> Central &amp; 11 State startup programs</span></li>
-            <li><span>&#10003;</span><span><strong>Zero Hallucinations:</strong> Deterministic rules &amp; official <code>.gov.in</code> links</span></li>
-            <li><span>&#10003;</span><span><strong>Action Ready:</strong> Checklists, comparison &amp; 1-page proposal drafts</span></li>
-          </ul>
+          <h1 class="brand-title">GrantMatch</h1>
+          <p class="brand-sub">Startup Vision &rarr; Indian Government Funding Scheme Discovery (MVP)</p>
         </div>
-        <div style="font-size:0.76rem;color:#a7f3d0;margin-top:24px;">
-          Sign in to personalize your founder workspace, or continue as a guest anytime.
-        </div>
-      </div>
-
-      <div class="login-form-side">
-        <div class="login-tabs">
-          <button type="button" id="ltab-founder" class="login-tab active" onclick="switchLoginTab('founder')">Founder Sign-In</button>
-          <button type="button" id="ltab-admin" class="login-tab" onclick="switchLoginTab('admin')">Admin Sign-In</button>
-        </div>
-        <div class="login-body">
-          <div id="login-founder-pane">
-            <h2 style="margin:0 0 4px 0;font-size:1.15rem;color:#0b2e1f;">Sign in to your workspace</h2>
-            <p class="hint" style="margin-top:0;">Your name &amp; startup are saved locally to pre-fill drafts and track applications.</p>
-            <div class="login-field"><label for="founder-name">Your Name *</label><input type="text" id="founder-name" placeholder="e.g. Namitha" /></div>
-            <div class="login-field"><label for="founder-startup">Startup Name</label><input type="text" id="founder-startup" placeholder="e.g. AgroSense AI" /></div>
-            <div class="login-field"><label for="founder-email">Email (optional)</label><input type="email" id="founder-email" placeholder="founder@startup.in" /></div>
-            <button type="button" class="btn-primary" style="width:100%;margin-top:6px;" onclick="loginFounder()">Sign In to GrantMatch</button>
-            <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="enterAsGuest()">Continue as Guest &rarr;</button>
-          </div>
-
-          <div id="login-admin-pane" class="hidden">
-            <h2 style="margin:0 0 4px 0;font-size:1.15rem;color:#0b2e1f;">Admin Portal Login</h2>
-            <p class="hint" style="margin-top:0;">Sign in to add curated schemes, verify dates, and run portal freshness checks.</p>
-            <div class="login-field"><label for="admin-user">Admin Username</label><input type="text" id="admin-user" value="admin" /></div>
-            <div class="login-field"><label for="admin-pass">Admin Password</label><input type="password" id="admin-pass" placeholder="Enter admin password" /></div>
-            <p class="hint" style="margin:0 0 12px 0;">Default local password: <code>grantmatch123</code> (override via <code>GRANTMATCH_ADMIN_PASS</code>).</p>
-            <button type="button" class="btn-primary" style="width:100%;" onclick="loginAdmin()">Sign In as Admin</button>
-            <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="enterAsGuest()">Back / Continue as Guest &rarr;</button>
-          </div>
-          <div id="login-error" class="error-msg hidden"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <header id="app-header" class="hidden">
-    <div class="nav-wrap">
-      <div>
-        <h1 class="brand-title">GrantMatch</h1>
-        <p class="brand-sub">Startup Vision &rarr; Indian Government Funding Scheme Discovery (MVP)</p>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('matcher', this)">Vision Matcher</button>
-        <button class="tab-btn" onclick="switchTab('directory', this)">All Schemes (<span id="total-count">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('admin', this)">Admin &amp; Source Log</button>
-        <div class="auth-pill" id="auth-pill">
-          <button type="button" class="tab-btn" style="background:#198754;border-color:#198754;color:#fff;" onclick="openLoginModal('founder')">Sign In</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="app-main" class="hidden">
-    <!-- TAB 1: VISION MATCHER -->
-    <section id="tab-matcher">
-      <div class="panel">
-        <h2>Describe Your Startup Vision</h2>
-        <p class="hint">Explain what you are building, who it helps, your stage, and your funding goal. We match your idea against verified Indian Central &amp; Karnataka government schemes with plain-English summaries and official links.</p>
-
-        <textarea id="vision-input" placeholder="e.g., We are building an AI-powered crop disease detection app for farmers in Karnataka. Currently at prototype stage looking for a Rs. 15-20 lakh non-dilutive grant to run field pilots..."></textarea>
-
-        <div class="chips">
-          <span class="chip-label">Try an example:</span>
-          <button type="button" class="chip" onclick="fillSample('agri')">AI AgriTech Prototype (Karnataka)</button>
-          <button type="button" class="chip" onclick="fillSample('bio')">HealthTech Diagnostic Device</button>
-          <button type="button" class="chip" onclick="fillSample('saas')">B2B SaaS Early Revenue</button>
-        </div>
-
-        <div class="form-grid">
-          <div>
-            <label for="sector-select">Sector</label>
-            <select id="sector-select">
-              <option value="Auto">Auto-detect from vision</option>
-              <option value="AI / DeepTech">AI / DeepTech</option>
-              <option value="AgriTech">AgriTech</option>
-              <option value="HealthTech / BioTech">HealthTech / BioTech</option>
-              <option value="SaaS / IT">SaaS / IT</option>
-              <option value="CleanTech / Energy">CleanTech / Energy</option>
-              <option value="EdTech">EdTech</option>
-              <option value="FinTech">FinTech</option>
-              <option value="Manufacturing / Hardware">Manufacturing / Hardware</option>
-            </select>
-          </div>
-          <div>
-            <label for="stage-select">Business Stage</label>
-            <select id="stage-select">
-              <option value="Auto">Auto-detect from vision</option>
-              <option value="Idea">Idea</option>
-              <option value="Prototype">Prototype</option>
-              <option value="MVP">MVP</option>
-              <option value="Early Revenue">Early Revenue</option>
-              <option value="Growth">Growth</option>
-            </select>
-          </div>
-          <div>
-            <label for="state-select">State / Location</label>
-            <select id="state-select">
-              <option value="Auto">Auto-detect from vision</option>
-              <option value="Karnataka">Karnataka</option>
-              <option value="Maharashtra">Maharashtra</option>
-              <option value="Tamil Nadu">Tamil Nadu</option>
-              <option value="Telangana">Telangana</option>
-              <option value="Kerala">Kerala</option>
-              <option value="Gujarat">Gujarat</option>
-              <option value="Delhi NCR">Delhi NCR</option>
-              <option value="Rajasthan">Rajasthan</option>
-              <option value="Uttar Pradesh">Uttar Pradesh</option>
-              <option value="Odisha">Odisha</option>
-              <option value="West Bengal">West Bengal</option>
-              <option value="All India">All India / Not Sure</option>
-              <option value="Other State">Other State (Not Listed Above)</option>
-            </select>
-          </div>
-          <div>
-            <label for="dpiit-select">DPIIT Recognized?</label>
-            <select id="dpiit-select">
-              <option value="Not Sure">Not Sure</option>
-              <option value="Yes">Yes (DPIIT Registered)</option>
-              <option value="No">No (Not Registered Yet)</option>
-            </select>
-          </div>
-          <div>
-            <label for="support-select">Support Filter</label>
-            <select id="support-select">
-              <option value="All">All Funding Types</option>
-              <option value="Grants Only">Grants Only</option>
-            </select>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('matcher', this)">Vision Matcher</button>
+          <button class="tab-btn" onclick="switchTab('directory', this)">All Schemes (<span
+              id="total-count">0</span>)</button>
+          <button class="tab-btn" onclick="switchTab('admin', this)">Admin &amp; Source Log</button>
+          <div class="auth-pill" id="auth-pill">
+            <button type="button" class="tab-btn" style="background:#198754;border-color:#198754;color:#fff;"
+              onclick="openLoginModal('founder')">Sign In</button>
           </div>
         </div>
-
-        <div class="actions-row">
-          <button class="btn-primary" onclick="runMatch()">Find Matching Schemes</button>
-          <span id="inferred-info" class="hint" style="margin:0;"></span>
-        </div>
-        <div id="match-error" class="error-msg hidden"></div>
       </div>
+    </header>
 
-      <div id="results-section" class="hidden">
-        <div class="summary-bar">
-          <div class="pill-group" id="verdict-counts"></div>
-          <div class="pill-group">
-            <button class="chip" onclick="filterVerdict('ALL')">Show All</button>
-            <button class="chip" onclick="filterVerdict('Potential Match')">Potential Matches Only</button>
-            <button class="chip" onclick="filterVerdict('SAVED')">Saved (<span id="saved-count">0</span>)</button>
-            <select id="sort-select" onchange="renderMatchCards()" style="width:auto;padding:5px 10px;font-size:0.82rem;border-radius:999px;">
-              <option value="fit">Sort: Best Match Fit</option>
-              <option value="opted">Sort: Most Opted / Highest Scale</option>
-            </select>
-            <button class="chip" onclick="window.print()">Print / PDF Shortlist</button>
-          </div>
-        </div>
-        <div id="unlock-banner" class="unlock-banner hidden"></div>
-        <div id="roadmap-box" class="roadmap-box hidden"></div>
-        <div id="tracker-bar" class="tracker-bar hidden"></div>
-        <div id="match-cards" class="cards-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: ALL SCHEMES DIRECTORY -->
-    <section id="tab-directory" class="hidden">
-      <div class="panel">
-        <h2>Curated Government Schemes Directory</h2>
-        <p class="hint">Browse all verified Indian Central and Karnataka startup schemes currently indexed.</p>
-        <input type="text" id="dir-search" placeholder="Search by scheme name, ministry, or sector..." oninput="renderDirectory()" />
-      </div>
-      <div id="directory-cards" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB 3: ADMIN & SOURCE LICENCE LOG -->
-    <section id="tab-admin" class="hidden">
-      <div id="admin-gate" class="panel">
-        <h2>Admin Sign-In Required</h2>
-        <p class="hint">Because GrantMatch is publicly accessible, Admin sign-in protects scheme creation, verification updates, and live portal freshness checks.</p>
-        <button type="button" class="btn-primary" onclick="openLoginModal('admin')">Sign In as Admin</button>
-      </div>
-
-      <div id="admin-content" class="hidden">
+    <main id="app-main" class="hidden">
+      <!-- TAB 1: VISION MATCHER -->
+      <section id="tab-matcher">
         <div class="panel">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
-            <h2 style="margin:0;">Official Source &amp; Licence Register</h2>
-            <button type="button" id="freshness-btn" class="btn-primary" onclick="runFreshnessCheck()">Check Official Links &amp; Freshness</button>
-          </div>
-          <p class="hint">Every scheme links strictly to verified official portals. Short original factual summaries are stored without bulk-copying external PDFs or web pages.</p>
-          <div id="freshness-results" class="hidden" style="margin-bottom:14px;"></div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Source Name</th>
-                  <th>Domain</th>
-                  <th>Licence / Terms Policy</th>
-                  <th>Last Checked</th>
-                  <th>Approval Status</th>
-                </tr>
-              </thead>
-              <tbody id="sources-tbody"></tbody>
-            </table>
-          </div>
-        </div>
+          <h2>Describe Your Startup Vision</h2>
+          <p class="hint">Explain what you are building, who it helps, your stage, and your funding goal. We match your
+            idea against verified Indian Central &amp; Karnataka government schemes with plain-English summaries and
+            official links.</p>
 
-        <div class="panel">
-          <h2>Add New Curated Scheme</h2>
-          <p class="hint">Add an official scheme record directly to the database.</p>
+          <label for="vision-input">Startup Vision</label>
+          <textarea id="vision-input"
+            placeholder="e.g., We are building an AI-powered crop disease detection app for farmers in Karnataka. Currently at prototype stage looking for a Rs. 15-20 lakh non-dilutive grant to run field pilots..."
+            onkeydown="if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); runMatch(); }"></textarea>
+
+          <div class="chips">
+            <span class="chip-label">Try an example:</span>
+            <button type="button" class="chip" onclick="fillSample('agri')">AI AgriTech Prototype (Karnataka)</button>
+            <button type="button" class="chip" onclick="fillSample('bio')">HealthTech Diagnostic Device</button>
+            <button type="button" class="chip" onclick="fillSample('saas')">B2B SaaS Early Revenue</button>
+          </div>
+
           <div class="form-grid">
-            <div><label>ID (slug) *</label><input type="text" id="new-id" placeholder="e.g. karnataka-elevate-nx" /></div>
-            <div><label>Scheme Name *</label><input type="text" id="new-name" placeholder="e.g. Karnataka DeepTech Grant" /></div>
-            <div><label>Ministry / Dept *</label><input type="text" id="new-ministry" placeholder="e.g. Dept. of IT & BT" /></div>
             <div>
-              <label>State Scope</label>
-              <select id="new-state">
-                <option value="All India">All India</option>
+              <label for="sector-select">Sector</label>
+              <select id="sector-select">
+                <option value="Auto">Auto-detect from vision</option>
+                <option value="AI / DeepTech">AI / DeepTech</option>
+                <option value="AgriTech">AgriTech</option>
+                <option value="HealthTech / BioTech">HealthTech / BioTech</option>
+                <option value="SaaS / IT">SaaS / IT</option>
+                <option value="CleanTech / Energy">CleanTech / Energy</option>
+                <option value="EdTech">EdTech</option>
+                <option value="FinTech">FinTech</option>
+                <option value="Manufacturing / Hardware">Manufacturing / Hardware</option>
+              </select>
+            </div>
+            <div>
+              <label for="stage-select">Business Stage</label>
+              <select id="stage-select">
+                <option value="Auto">Auto-detect from vision</option>
+                <option value="Idea">Idea</option>
+                <option value="Prototype">Prototype</option>
+                <option value="MVP">MVP</option>
+                <option value="Early Revenue">Early Revenue</option>
+                <option value="Growth">Growth</option>
+              </select>
+            </div>
+            <div>
+              <label for="state-select">State / Location</label>
+              <select id="state-select">
+                <option value="Auto">Auto-detect from vision</option>
                 <option value="Karnataka">Karnataka</option>
                 <option value="Maharashtra">Maharashtra</option>
                 <option value="Tamil Nadu">Tamil Nadu</option>
@@ -935,158 +1053,286 @@
                 <option value="Uttar Pradesh">Uttar Pradesh</option>
                 <option value="Odisha">Odisha</option>
                 <option value="West Bengal">West Bengal</option>
+                <option value="All India">All India / Not Sure</option>
+                <option value="Other State">Other State (Not Listed Above)</option>
               </select>
             </div>
-            <div><label>Support Type *</label><input type="text" id="new-support" placeholder="e.g. Grant" /></div>
-            <div><label>Funding Range *</label><input type="text" id="new-amount" placeholder="e.g. Up to Rs. 25 Lakh" /></div>
-            <div><label>Official URL *</label><input type="url" id="new-url" placeholder="https://example.gov.in" /></div>
             <div>
-              <label>Official Source *</label>
-              <select id="new-source"></select>
+              <label for="dpiit-select">DPIIT Recognized?</label>
+              <select id="dpiit-select">
+                <option value="Not Sure">Not Sure</option>
+                <option value="Yes">Yes (DPIIT Registered)</option>
+                <option value="No">No (Not Registered Yet)</option>
+              </select>
+            </div>
+            <div>
+              <label for="support-select">Support Filter</label>
+              <select id="support-select">
+                <option value="All">All Funding Types</option>
+                <option value="Grants Only">Grants Only</option>
+              </select>
             </div>
           </div>
-          <div style="margin-bottom:10px;">
-            <label>Plain-English Summary *</label>
-            <input type="text" id="new-summary" placeholder="2-line original summary of what the scheme offers..." />
+
+          <div class="actions-row">
+            <button type="button" class="btn-primary" onclick="runMatch()">Find Matching Schemes</button>
+            <button type="button" class="btn-secondary" onclick="openAuditModal()">Readiness Audit (0–100)</button>
+            <span id="inferred-info" class="hint" style="margin:0;"></span>
           </div>
-          <div style="margin-bottom:12px;">
-            <label>Eligibility Notes *</label>
-            <input type="text" id="new-elig" placeholder="Key eligibility requirements..." />
-          </div>
-          <button class="btn-primary" onclick="createScheme()">Save Scheme</button>
-          <span id="admin-msg" style="margin-left:10px; font-size:0.86rem; font-weight:600;"></span>
+          <div id="match-error" class="error-msg hidden"></div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <div id="app-disclaimer" class="disclaimer hidden">
-    <strong>Disclaimer:</strong> GrantMatch is an informational discovery tool. It does not represent any government agency, guarantee eligibility or funding approval, or submit applications on your behalf. Always verify final rules and deadlines on the linked official <code>.gov.in</code> portal.
-  </div>
+        <div id="results-section" class="hidden">
+          <div class="summary-bar">
+            <div class="pill-group" id="verdict-counts"></div>
+            <div class="pill-group">
+              <button class="chip" onclick="filterVerdict('ALL')">Show All</button>
+              <button class="chip" onclick="filterVerdict('Potential Match')">Potential Matches Only</button>
+              <button class="chip" onclick="filterVerdict('SAVED')">Saved (<span id="saved-count">0</span>)</button>
+              <select id="sort-select" aria-label="Sort matched schemes" onchange="renderMatchCards()"
+                style="width:auto;padding:5px 10px;font-size:0.82rem;border-radius:999px;">
+                <option value="fit">Sort: Best Match Fit</option>
+                <option value="opted">Sort: Most Opted / Highest Scale</option>
+              </select>
+              <button class="chip" onclick="window.print()">Print / PDF Shortlist</button>
+            </div>
+          </div>
+          <div id="unlock-banner" class="unlock-banner hidden"></div>
+          <div id="roadmap-box" class="roadmap-box hidden"></div>
+          <div id="tracker-bar" class="tracker-bar hidden"></div>
+          <div id="match-cards" class="cards-grid"></div>
+        </div>
+      </section>
 
-  <script>
-    let allSchemes = [];
-    let lastMatchResults = [];
-    let currentFilter = 'ALL';
-    const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
-    const optedIds = new Set(JSON.parse(localStorage.getItem('gm_opted') || '[]'));
-    const docChecks = JSON.parse(localStorage.getItem('gm_docs') || '{}');
-    const appStatus = JSON.parse(localStorage.getItem('gm_app_status') || '{}');
-    let founderProfile = JSON.parse(localStorage.getItem('gm_founder') || 'null');
-    let adminToken = sessionStorage.getItem('gm_admin_token') || '';
-    let adminUser = sessionStorage.getItem('gm_admin_user') || '';
-    let lastEffectiveProfile = null;
-    let compareIds = [];
-    let activeDraftSchemeId = null;
+      <!-- TAB 2: ALL SCHEMES DIRECTORY -->
+      <section id="tab-directory" class="hidden">
+        <div class="panel">
+          <h2>Curated Government Schemes Directory</h2>
+          <p class="hint">Browse all verified Indian Central and Karnataka startup schemes currently indexed.</p>
+          <label for="dir-search">Search Schemes</label>
+          <input type="text" id="dir-search" placeholder="Search by scheme name, ministry, or sector..."
+            oninput="renderDirectory()" />
+        </div>
+        <div id="directory-cards" class="cards-grid"></div>
+      </section>
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      ['matcher', 'directory', 'admin'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      });
-    }
+      <!-- TAB 3: ADMIN & SOURCE LICENCE LOG -->
+      <section id="tab-admin" class="hidden">
+        <div id="admin-gate" class="panel">
+          <h2>Admin Sign-In Required</h2>
+          <p class="hint">Because GrantMatch is publicly accessible, Admin sign-in protects scheme creation,
+            verification updates, and live portal freshness checks.</p>
+          <button type="button" class="btn-primary" onclick="openLoginModal('admin')">Sign In as Admin</button>
+        </div>
 
-    function fillSample(kind) {
-      const samples = {
-        agri: "We are building an AI-powered crop disease detection and soil advisory app for small farmers in Bengaluru, Karnataka. Currently at prototype stage and seeking a Rs. 15 lakh grant for field validation.",
-        bio: "Developing a low-cost point-of-care blood diagnostic medical device for rural clinics. Early prototype stage with patent pending, looking for non-dilutive biotech grant support.",
-        saas: "B2B cloud workflow automation SaaS platform with 12 paying SME customers in India (early revenue stage), seeking matching growth funds or collateral-free working capital."
-      };
-      document.getElementById('vision-input').value = samples[kind] || '';
-    }
+        <div id="admin-content" class="hidden">
+          <div class="panel">
+            <div
+              style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+              <h2 style="margin:0;">Official Source &amp; Licence Register</h2>
+              <button type="button" id="freshness-btn" class="btn-primary" onclick="runFreshnessCheck()">Check Official
+                Links &amp; Freshness</button>
+            </div>
+            <p class="hint">Every scheme links strictly to verified official portals. Short original factual summaries
+              are stored without bulk-copying external PDFs or web pages.</p>
+            <div id="freshness-results" class="hidden" style="margin-bottom:14px;"></div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Source Name</th>
+                    <th>Domain</th>
+                    <th>Licence / Terms Policy</th>
+                    <th>Last Checked</th>
+                    <th>Approval Status</th>
+                  </tr>
+                </thead>
+                <tbody id="sources-tbody"></tbody>
+              </table>
+            </div>
+          </div>
 
-    async function loadInitialData() {
-      updateAuthUI();
-      const [schRes, srcRes] = await Promise.all([fetch('/api/schemes'), fetch('/api/sources')]);
-      const schData = await schRes.json();
-      const srcData = await srcRes.json();
-      allSchemes = schData.items || [];
-      document.getElementById('total-count').textContent = allSchemes.length;
-      document.getElementById('saved-count').textContent = savedIds.size;
-      renderDirectory();
-      renderSources(srcData.items || []);
-    }
+          <div class="panel">
+            <h2>Add New Curated Scheme</h2>
+            <p class="hint">Add an official scheme record directly to the database.</p>
+            <div class="form-grid">
+              <div><label for="new-id">ID (slug) *</label><input type="text" id="new-id" placeholder="e.g. karnataka-elevate-nx" />
+              </div>
+              <div><label for="new-name">Scheme Name *</label><input type="text" id="new-name"
+                  placeholder="e.g. Karnataka DeepTech Grant" /></div>
+              <div><label for="new-ministry">Ministry / Dept *</label><input type="text" id="new-ministry"
+                  placeholder="e.g. Dept. of IT & BT" /></div>
+              <div>
+                <label for="new-state">State Scope</label>
+                <select id="new-state">
+                  <option value="All India">All India</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Delhi NCR">Delhi NCR</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Odisha">Odisha</option>
+                  <option value="West Bengal">West Bengal</option>
+                </select>
+              </div>
+              <div><label for="new-support">Support Type *</label><input type="text" id="new-support" placeholder="e.g. Grant" /></div>
+              <div><label for="new-amount">Funding Range *</label><input type="text" id="new-amount"
+                  placeholder="e.g. Up to Rs. 25 Lakh" /></div>
+              <div><label for="new-url">Official URL *</label><input type="url" id="new-url" placeholder="https://example.gov.in" />
+              </div>
+              <div>
+                <label for="new-source">Official Source *</label>
+                <select id="new-source"></select>
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="new-summary">Plain-English Summary *</label>
+              <input type="text" id="new-summary" placeholder="2-line original summary of what the scheme offers..." />
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="new-elig">Eligibility Notes *</label>
+              <input type="text" id="new-elig" placeholder="Key eligibility requirements..." />
+            </div>
+            <button class="btn-primary" onclick="createScheme()">Save Scheme</button>
+            <span id="admin-msg" style="margin-left:10px; font-size:0.86rem; font-weight:600;"></span>
+          </div>
+        </div>
+      </section>
+    </main>
 
-    function setAppStatus(id, status) {
-      appStatus[id] = status;
-      localStorage.setItem('gm_app_status', JSON.stringify(appStatus));
-      if (lastMatchResults.length) renderMatchCards();
-    }
+    <div id="app-disclaimer" class="disclaimer hidden">
+      <strong>Disclaimer:</strong> GrantMatch is an informational discovery tool. It does not represent any government
+      agency, guarantee eligibility or funding approval, or submit applications on your behalf. Always verify final
+      rules and deadlines on the linked official <code>.gov.in</code> portal.
+    </div>
 
-    function toggleSave(id) {
-      if (savedIds.has(id)) savedIds.delete(id);
-      else savedIds.add(id);
-      localStorage.setItem('gm_saved', JSON.stringify([...savedIds]));
-      document.getElementById('saved-count').textContent = savedIds.size;
-      renderMatchCards();
-    }
+    <script>
+      let allSchemes = [];
+      let lastMatchResults = [];
+      let currentFilter = 'ALL';
+      const savedIds = new Set(JSON.parse(localStorage.getItem('gm_saved') || '[]'));
+      const optedIds = new Set(JSON.parse(localStorage.getItem('gm_opted') || '[]'));
+      const docChecks = JSON.parse(localStorage.getItem('gm_docs') || '{}');
+      const appStatus = JSON.parse(localStorage.getItem('gm_app_status') || '{}');
+      let founderProfile = JSON.parse(localStorage.getItem('gm_founder') || 'null');
+      let adminToken = sessionStorage.getItem('gm_admin_token') || '';
+      let adminUser = sessionStorage.getItem('gm_admin_user') || '';
+      let lastEffectiveProfile = null;
+      let compareIds = [];
+      let activeDraftSchemeId = null;
 
-    async function toggleOpted(id) {
-      const currentlyOpted = optedIds.has(id);
-      const delta = currentlyOpted ? -1 : 1;
-      const res = await fetch(`/api/schemes/${encodeURIComponent(id)}/opt`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ delta })
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (currentlyOpted) optedIds.delete(id);
-      else optedIds.add(id);
-      localStorage.setItem('gm_opted', JSON.stringify([...optedIds]));
-      [lastMatchResults, allSchemes].forEach(arr => {
-        const found = arr.find(s => s.id === id);
-        if (found) found.opted_count = data.opted_count;
-      });
-      if (lastMatchResults.length) renderMatchCards();
-      renderDirectory();
-    }
-
-    function toggleDocCheck(schemeId, idx) {
-      const key = `${schemeId}:${idx}`;
-      docChecks[key] = !docChecks[key];
-      localStorage.setItem('gm_docs', JSON.stringify(docChecks));
-      if (lastMatchResults.length) renderMatchCards();
-      renderDirectory();
-    }
-
-    async function copyChecklist(schemeId, btn) {
-      const item = lastMatchResults.find(s => s.id === schemeId) || allSchemes.find(s => s.id === schemeId);
-      if (!item) return;
-      const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
-      const text = [
-        `${item.name} (${item.funding_range})`,
-        `Portal: ${item.official_url}`,
-        `Requirements: ${item.eligibility_notes}`,
-        'Documents to Keep Ready:',
-        docs
-      ].join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 1500);
-      } catch (_) {
-        btn.textContent = 'Copy Failed';
-        setTimeout(() => { btn.textContent = 'Copy Checklist'; }, 1500);
+      function switchTab(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['matcher', 'directory', 'admin'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
       }
-    }
 
-    function cardHTML(item, isMatchMode) {
-      const vClass = item.verdict === 'Potential Match' ? 'potential' : (item.verdict === 'More Info Needed' ? 'info' : 'ineligible');
-      const vBadge = item.verdict === 'Potential Match' ? 'badge-ok' : (item.verdict === 'More Info Needed' ? 'badge-warn' : 'badge-no');
-      const isSaved = savedIds.has(item.id);
-      const isOpted = optedIds.has(item.id);
-      const isCompared = compareIds.includes(item.id);
-      const docs = item.documents || [];
-      const checkedCount = docs.filter((_, i) => Boolean(docChecks[`${item.id}:${i}`])).length;
-      const allReady = docs.length > 0 && checkedCount === docs.length;
-      const checklistItems = docs.map((d, i) => {
-        const isChecked = Boolean(docChecks[`${item.id}:${i}`]);
-        return `<label class="doc-item ${isChecked ? 'checked' : ''}"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleDocCheck('${escapeHtml(item.id)}', ${i})" /><span>${escapeHtml(d)}</span></label>`;
-      }).join('');
-      const prepContent = `
+      function fillSample(kind) {
+        const samples = {
+          agri: "We are building an AI-powered crop disease detection and soil advisory app for small farmers in Bengaluru, Karnataka. Currently at prototype stage and seeking a Rs. 15 lakh grant for field validation.",
+          bio: "Developing a low-cost point-of-care blood diagnostic medical device for rural clinics. Early prototype stage with patent pending, looking for non-dilutive biotech grant support.",
+          saas: "B2B cloud workflow automation SaaS platform with 12 paying SME customers in India (early revenue stage), seeking matching growth funds or collateral-free working capital."
+        };
+        document.getElementById('vision-input').value = samples[kind] || '';
+      }
+
+      async function loadInitialData() {
+        updateAuthUI();
+        const [schRes, srcRes] = await Promise.all([fetch('/api/schemes'), fetch('/api/sources')]);
+        const schData = await schRes.json();
+        const srcData = await srcRes.json();
+        allSchemes = schData.items || [];
+        document.getElementById('total-count').textContent = allSchemes.length;
+        document.getElementById('saved-count').textContent = savedIds.size;
+        renderDirectory();
+        renderSources(srcData.items || []);
+      }
+
+      function setAppStatus(id, status) {
+        appStatus[id] = status;
+        localStorage.setItem('gm_app_status', JSON.stringify(appStatus));
+        if (lastMatchResults.length) renderMatchCards();
+      }
+
+      function toggleSave(id) {
+        if (savedIds.has(id)) savedIds.delete(id);
+        else savedIds.add(id);
+        localStorage.setItem('gm_saved', JSON.stringify([...savedIds]));
+        document.getElementById('saved-count').textContent = savedIds.size;
+        renderMatchCards();
+      }
+
+      async function toggleOpted(id) {
+        const currentlyOpted = optedIds.has(id);
+        const delta = currentlyOpted ? -1 : 1;
+        const res = await fetch(`/api/schemes/${encodeURIComponent(id)}/opt`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delta })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (currentlyOpted) optedIds.delete(id);
+        else optedIds.add(id);
+        localStorage.setItem('gm_opted', JSON.stringify([...optedIds]));
+        [lastMatchResults, allSchemes].forEach(arr => {
+          const found = arr.find(s => s.id === id);
+          if (found) found.opted_count = data.opted_count;
+        });
+        if (lastMatchResults.length) renderMatchCards();
+        renderDirectory();
+      }
+
+      function toggleDocCheck(schemeId, idx) {
+        const key = `${schemeId}:${idx}`;
+        docChecks[key] = !docChecks[key];
+        localStorage.setItem('gm_docs', JSON.stringify(docChecks));
+        if (lastMatchResults.length) renderMatchCards();
+        renderDirectory();
+      }
+
+      async function copyChecklist(schemeId, btn) {
+        const item = lastMatchResults.find(s => s.id === schemeId) || allSchemes.find(s => s.id === schemeId);
+        if (!item) return;
+        const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
+        const text = [
+          `${item.name} (${item.funding_range})`,
+          `Portal: ${item.official_url}`,
+          `Requirements: ${item.eligibility_notes}`,
+          'Documents to Keep Ready:',
+          docs
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        } catch (_) {
+          btn.textContent = 'Copy Failed';
+          setTimeout(() => { btn.textContent = 'Copy Checklist'; }, 1500);
+        }
+      }
+
+      function cardHTML(item, isMatchMode) {
+        const vClass = item.verdict === 'Potential Match' ? 'potential' : (item.verdict === 'More Info Needed' ? 'info' : 'ineligible');
+        const vBadge = item.verdict === 'Potential Match' ? 'badge-ok' : (item.verdict === 'More Info Needed' ? 'badge-warn' : 'badge-no');
+        const isSaved = savedIds.has(item.id);
+        const isOpted = optedIds.has(item.id);
+        const isCompared = compareIds.includes(item.id);
+        const docs = item.documents || [];
+        const checkedCount = docs.filter((_, i) => Boolean(docChecks[`${item.id}:${i}`])).length;
+        const allReady = docs.length > 0 && checkedCount === docs.length;
+        const checklistItems = docs.map((d, i) => {
+          const isChecked = Boolean(docChecks[`${item.id}:${i}`]);
+          return `<label class="doc-item ${isChecked ? 'checked' : ''}"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleDocCheck('${escapeHtml(item.id)}', ${i})" /><span>${escapeHtml(d)}</span></label>`;
+        }).join('');
+        const prepContent = `
         <div class="prep-box">
           <div class="prep-header">
             <p class="prep-title">Before You Apply &mdash; Requirements &amp; Documents Ready</p>
@@ -1096,27 +1342,27 @@
           <div class="doc-checklist">${checklistItems}</div>
         </div>
       `;
-      const showExpandedPrep = !isMatchMode || item.verdict !== 'Not Eligible';
+        const showExpandedPrep = !isMatchMode || item.verdict !== 'Not Eligible';
 
-      let reasonsHtml = '';
-      if (isMatchMode) {
-        const good = (item.reasons || []).map(r => `<li class="good">&#10003; ${escapeHtml(r)}</li>`).join('');
-        const miss = (item.missing_criteria || []).map(m => `<li class="miss">&#9888; ${escapeHtml(m)}</li>`).join('');
-        reasonsHtml = `<ul class="reasons-list">${good}${miss}</ul>`;
-      }
+        let reasonsHtml = '';
+        if (isMatchMode) {
+          const good = (item.reasons || []).map(r => `<li class="good">&#10003; ${escapeHtml(r)}</li>`).join('');
+          const miss = (item.missing_criteria || []).map(m => `<li class="miss">&#9888; ${escapeHtml(m)}</li>`).join('');
+          reasonsHtml = `<ul class="reasons-list">${good}${miss}</ul>`;
+        }
 
-      let followupHtml = '';
-      if (isMatchMode && item.followup_questions && item.followup_questions.length) {
-        const qBlocks = item.followup_questions.map(q => {
-          const btns = (q.options || []).map(opt =>
-            `<button type="button" class="followup-btn" onclick="applyFollowup('${escapeHtml(opt.field)}', '${escapeHtml(opt.value)}')">${escapeHtml(opt.label)}</button>`
-          ).join('');
-          return `<div class="followup-item"><p class="followup-prompt">Quick Follow-Up: ${escapeHtml(q.prompt)}</p><div class="followup-actions">${btns}</div></div>`;
-        }).join('');
-        followupHtml = `<div class="followup-box">${qBlocks}</div>`;
-      }
+        let followupHtml = '';
+        if (isMatchMode && item.followup_questions && item.followup_questions.length) {
+          const qBlocks = item.followup_questions.map(q => {
+            const btns = (q.options || []).map(opt =>
+              `<button type="button" class="followup-btn" onclick="applyFollowup('${escapeHtml(opt.field)}', '${escapeHtml(opt.value)}')">${escapeHtml(opt.label)}</button>`
+            ).join('');
+            return `<div class="followup-item"><p class="followup-prompt">Quick Follow-Up: ${escapeHtml(q.prompt)}</p><div class="followup-actions">${btns}</div></div>`;
+          }).join('');
+          followupHtml = `<div class="followup-box">${qBlocks}</div>`;
+        }
 
-      return `
+        return `
         <article class="scheme-card ${isMatchMode ? vClass : ''}">
           <div class="card-top">
             <div>
@@ -1154,118 +1400,118 @@
           </div>
         </article>
       `;
-    }
-
-    async function applyFollowup(field, value) {
-      const fieldMap = {
-        sector: 'sector-select',
-        stage: 'stage-select',
-        state: 'state-select',
-        dpiit_status: 'dpiit-select',
-      };
-      const elId = fieldMap[field];
-      if (elId) {
-        document.getElementById(elId).value = value;
-      }
-      await runMatch();
-    }
-
-    async function runMatch() {
-      const errEl = document.getElementById('match-error');
-      errEl.classList.add('hidden');
-      const payload = {
-        vision: document.getElementById('vision-input').value,
-        sector: document.getElementById('sector-select').value,
-        stage: document.getElementById('stage-select').value,
-        state: document.getElementById('state-select').value,
-        dpiit_status: document.getElementById('dpiit-select').value,
-        support_filter: document.getElementById('support-select').value
-      };
-
-      const res = await fetch('/api/match', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errEl.textContent = data.detail || 'Error running match';
-        errEl.classList.remove('hidden');
-        return;
       }
 
-      const eff = data.effective_profile;
-      lastEffectiveProfile = eff;
-      document.getElementById('inferred-info').textContent =
-        `Active Profile: ${eff.sector} | ${eff.stage} | ${eff.state} | DPIIT: ${eff.dpiit_status}`;
+      async function applyFollowup(field, value) {
+        const fieldMap = {
+          sector: 'sector-select',
+          stage: 'stage-select',
+          state: 'state-select',
+          dpiit_status: 'dpiit-select',
+        };
+        const elId = fieldMap[field];
+        if (elId) {
+          document.getElementById(elId).value = value;
+        }
+        await runMatch();
+      }
 
-      document.getElementById('verdict-counts').innerHTML = `
+      async function runMatch() {
+        const errEl = document.getElementById('match-error');
+        errEl.classList.add('hidden');
+        const payload = {
+          vision: document.getElementById('vision-input').value,
+          sector: document.getElementById('sector-select').value,
+          stage: document.getElementById('stage-select').value,
+          state: document.getElementById('state-select').value,
+          dpiit_status: document.getElementById('dpiit-select').value,
+          support_filter: document.getElementById('support-select').value
+        };
+
+        const res = await fetch('/api/match', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.detail || 'Error running match';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const eff = data.effective_profile;
+        lastEffectiveProfile = eff;
+        document.getElementById('inferred-info').textContent =
+          `Active Profile: ${eff.sector} | ${eff.stage} | ${eff.state} | DPIIT: ${eff.dpiit_status}`;
+
+        document.getElementById('verdict-counts').innerHTML = `
         <span class="badge badge-ok">${data.counts.potential_match} Potential Matches</span>
         <span class="badge badge-warn">${data.counts.more_info_needed} More Info Needed</span>
         <span class="badge badge-no">${data.counts.not_eligible} Not Eligible</span>
       `;
-      lastMatchResults = data.results || [];
-      currentFilter = 'ALL';
-      document.getElementById('results-section').classList.remove('hidden');
-      renderMatchCards();
-    }
-
-    function filterVerdict(f) {
-      currentFilter = f;
-      renderMatchCards();
-    }
-
-    function renderUnlockBanner() {
-      const el = document.getElementById('unlock-banner');
-      if (!lastEffectiveProfile || lastEffectiveProfile.dpiit_status === 'Yes') {
-        el.classList.add('hidden');
-        return;
+        lastMatchResults = data.results || [];
+        currentFilter = 'ALL';
+        document.getElementById('results-section').classList.remove('hidden');
+        renderMatchCards();
       }
-      const dpiitLocked = lastMatchResults.filter(x =>
-        x.verdict === 'More Info Needed' &&
-        (x.followup_questions || []).some(q => q.id === 'dpiit_status')
-      );
-      if (!dpiitLocked.length) {
-        el.classList.add('hidden');
-        return;
+
+      function filterVerdict(f) {
+        currentFilter = f;
+        renderMatchCards();
       }
-      const names = dpiitLocked.slice(0, 3).map(s => s.name).join(', ');
-      el.innerHTML = `
+
+      function renderUnlockBanner() {
+        const el = document.getElementById('unlock-banner');
+        if (!lastEffectiveProfile || lastEffectiveProfile.dpiit_status === 'Yes') {
+          el.classList.add('hidden');
+          return;
+        }
+        const dpiitLocked = lastMatchResults.filter(x =>
+          x.verdict === 'More Info Needed' &&
+          (x.followup_questions || []).some(q => q.id === 'dpiit_status')
+        );
+        if (!dpiitLocked.length) {
+          el.classList.add('hidden');
+          return;
+        }
+        const names = dpiitLocked.slice(0, 3).map(s => s.name).join(', ');
+        el.innerHTML = `
         <span><strong>Unlock More Funding:</strong> Getting <strong>DPIIT Recognition</strong> unlocks <strong>${dpiitLocked.length} more scheme(s)</strong> (${escapeHtml(names)}${dpiitLocked.length > 3 ? '...' : ''}).</span>
         <button type="button" class="followup-btn" onclick="applyFollowup('dpiit_status', 'Yes')">Preview with DPIIT = Yes</button>
       `;
-      el.classList.remove('hidden');
-    }
-
-    function renderRoadmap() {
-      const el = document.getElementById('roadmap-box');
-      const eligible = lastMatchResults.filter(x => x.verdict !== 'Not Eligible');
-      if (!eligible.length) {
-        el.classList.add('hidden');
-        return;
+        el.classList.remove('hidden');
       }
-      const pickFor = (stages, preferGrant) => {
-        const matches = eligible.filter(s => (s.stages || []).some(st => stages.includes(st)));
-        if (preferGrant) {
-          const grants = matches.filter(s => (s.support_type || '').toLowerCase().includes('grant'));
-          if (grants.length) return grants[0];
+
+      function renderRoadmap() {
+        const el = document.getElementById('roadmap-box');
+        const eligible = lastMatchResults.filter(x => x.verdict !== 'Not Eligible');
+        if (!eligible.length) {
+          el.classList.add('hidden');
+          return;
         }
-        return matches[0] || null;
-      };
-      const step1 = pickFor(['Idea', 'Prototype'], true);
-      const step2 = pickFor(['MVP', 'Prototype'], true);
-      const step3 = pickFor(['Early Revenue', 'Growth'], false);
-      const steps = [
-        { tag: 'Step 1 · Now (Idea / Prototype)', item: step1 },
-        { tag: 'Step 2 · Next (PoC / Validation)', item: step2 && step2.id !== (step1 && step1.id) ? step2 : (eligible.find(s => s.id !== (step1 && step1.id)) || step2) },
-        { tag: 'Step 3 · Scale (Growth / Credit)', item: step3 && step3.id !== (step1 && step1.id) ? step3 : (eligible.find(s => !(s.support_type || '').toLowerCase().includes('grant')) || step3) },
-      ].filter(x => x.item);
+        const pickFor = (stages, preferGrant) => {
+          const matches = eligible.filter(s => (s.stages || []).some(st => stages.includes(st)));
+          if (preferGrant) {
+            const grants = matches.filter(s => (s.support_type || '').toLowerCase().includes('grant'));
+            if (grants.length) return grants[0];
+          }
+          return matches[0] || null;
+        };
+        const step1 = pickFor(['Idea', 'Prototype'], true);
+        const step2 = pickFor(['MVP', 'Prototype'], true);
+        const step3 = pickFor(['Early Revenue', 'Growth'], false);
+        const steps = [
+          { tag: 'Step 1 · Now (Idea / Prototype)', item: step1 },
+          { tag: 'Step 2 · Next (PoC / Validation)', item: step2 && step2.id !== (step1 && step1.id) ? step2 : (eligible.find(s => s.id !== (step1 && step1.id)) || step2) },
+          { tag: 'Step 3 · Scale (Growth / Credit)', item: step3 && step3.id !== (step1 && step1.id) ? step3 : (eligible.find(s => !(s.support_type || '').toLowerCase().includes('grant')) || step3) },
+        ].filter(x => x.item);
 
-      if (!steps.length) {
-        el.classList.add('hidden');
-        return;
-      }
-      el.innerHTML = `
+        if (!steps.length) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.innerHTML = `
         <p class="roadmap-title">Recommended 3-Step Funding Roadmap</p>
         <div class="roadmap-grid">
           ${steps.map(st => `
@@ -1277,28 +1523,28 @@
           `).join('')}
         </div>
       `;
-      el.classList.remove('hidden');
-    }
-
-    function renderTrackerBar() {
-      const el = document.getElementById('tracker-bar');
-      if (currentFilter !== 'SAVED' || !savedIds.size) {
-        el.classList.add('hidden');
-        return;
+        el.classList.remove('hidden');
       }
-      const counts = { Shortlisted: 0, 'Preparing Docs': 0, Applied: 0, 'Follow-up': 0 };
-      let totalDocs = 0;
-      let readyDocs = 0;
-      savedIds.forEach(id => {
-        const st = appStatus[id] || 'Shortlisted';
-        counts[st] = (counts[st] || 0) + 1;
-        const sch = findSchemeById(id);
-        if (sch && sch.documents) {
-          totalDocs += sch.documents.length;
-          readyDocs += sch.documents.filter((_, i) => Boolean(docChecks[`${id}:${i}`])).length;
+
+      function renderTrackerBar() {
+        const el = document.getElementById('tracker-bar');
+        if (currentFilter !== 'SAVED' || !savedIds.size) {
+          el.classList.add('hidden');
+          return;
         }
-      });
-      el.innerHTML = `
+        const counts = { Shortlisted: 0, 'Preparing Docs': 0, Applied: 0, 'Follow-up': 0 };
+        let totalDocs = 0;
+        let readyDocs = 0;
+        savedIds.forEach(id => {
+          const st = appStatus[id] || 'Shortlisted';
+          counts[st] = (counts[st] || 0) + 1;
+          const sch = findSchemeById(id);
+          if (sch && sch.documents) {
+            totalDocs += sch.documents.length;
+            readyDocs += sch.documents.filter((_, i) => Boolean(docChecks[`${id}:${i}`])).length;
+          }
+        });
+        el.innerHTML = `
         <span><strong>My Applications Tracker (${savedIds.size} Saved):</strong></span>
         <span>Shortlisted: <strong>${counts.Shortlisted}</strong></span>
         <span>Preparing Docs: <strong>${counts['Preparing Docs']}</strong></span>
@@ -1306,46 +1552,46 @@
         <span>Follow-up: <strong>${counts['Follow-up']}</strong></span>
         <span>Overall Docs Ready: <strong>${readyDocs}/${totalDocs}</strong></span>
       `;
-      el.classList.remove('hidden');
-    }
-
-    function renderMatchCards() {
-      renderUnlockBanner();
-      renderRoadmap();
-      renderTrackerBar();
-      let list = [...lastMatchResults];
-      if (currentFilter === 'Potential Match') {
-        list = list.filter(x => x.verdict === 'Potential Match');
-      } else if (currentFilter === 'SAVED') {
-        list = list.filter(x => savedIds.has(x.id));
+        el.classList.remove('hidden');
       }
-      const sortMode = (document.getElementById('sort-select') || {}).value || 'fit';
-      if (sortMode === 'opted') {
-        const verdictRank = { 'Potential Match': 0, 'More Info Needed': 1, 'Not Eligible': 2 };
-        list.sort((a, b) =>
-          (verdictRank[a.verdict] ?? 9) - (verdictRank[b.verdict] ?? 9) ||
-          (Number(b.opted_count || 0) - Number(a.opted_count || 0)) ||
-          (Number(b.adoption_rank || 0) - Number(a.adoption_rank || 0)) ||
-          (b.match_score - a.match_score)
+
+      function renderMatchCards() {
+        renderUnlockBanner();
+        renderRoadmap();
+        renderTrackerBar();
+        let list = [...lastMatchResults];
+        if (currentFilter === 'Potential Match') {
+          list = list.filter(x => x.verdict === 'Potential Match');
+        } else if (currentFilter === 'SAVED') {
+          list = list.filter(x => savedIds.has(x.id));
+        }
+        const sortMode = (document.getElementById('sort-select') || {}).value || 'fit';
+        if (sortMode === 'opted') {
+          const verdictRank = { 'Potential Match': 0, 'More Info Needed': 1, 'Not Eligible': 2 };
+          list.sort((a, b) =>
+            (verdictRank[a.verdict] ?? 9) - (verdictRank[b.verdict] ?? 9) ||
+            (Number(b.opted_count || 0) - Number(a.opted_count || 0)) ||
+            (Number(b.adoption_rank || 0) - Number(a.adoption_rank || 0)) ||
+            (b.match_score - a.match_score)
+          );
+        }
+        const container = document.getElementById('match-cards');
+        container.innerHTML = list.length ? list.map(x => cardHTML(x, true)).join('') : '<div class="panel">No schemes match the selected filter.</div>';
+      }
+
+      function renderDirectory() {
+        const q = (document.getElementById('dir-search').value || '').toLowerCase();
+        const filtered = allSchemes.filter(s =>
+          s.name.toLowerCase().includes(q) ||
+          s.ministry.toLowerCase().includes(q) ||
+          s.summary.toLowerCase().includes(q) ||
+          (s.sectors || []).join(' ').toLowerCase().includes(q)
         );
+        document.getElementById('directory-cards').innerHTML = filtered.map(s => cardHTML(s, false)).join('');
       }
-      const container = document.getElementById('match-cards');
-      container.innerHTML = list.length ? list.map(x => cardHTML(x, true)).join('') : '<div class="panel">No schemes match the selected filter.</div>';
-    }
 
-    function renderDirectory() {
-      const q = (document.getElementById('dir-search').value || '').toLowerCase();
-      const filtered = allSchemes.filter(s =>
-        s.name.toLowerCase().includes(q) ||
-        s.ministry.toLowerCase().includes(q) ||
-        s.summary.toLowerCase().includes(q) ||
-        (s.sectors || []).join(' ').toLowerCase().includes(q)
-      );
-      document.getElementById('directory-cards').innerHTML = filtered.map(s => cardHTML(s, false)).join('');
-    }
-
-    function renderSources(sources) {
-      document.getElementById('sources-tbody').innerHTML = sources.map(s => `
+      function renderSources(sources) {
+        document.getElementById('sources-tbody').innerHTML = sources.map(s => `
         <tr>
           <td><strong>${escapeHtml(s.name)}</strong></td>
           <td><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.domain)}</a></td>
@@ -1354,58 +1600,58 @@
           <td><span class="badge badge-warn">${escapeHtml(s.approved_by)}</span></td>
         </tr>
       `).join('');
-      document.getElementById('new-source').innerHTML = sources.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
-    }
-
-    async function createScheme() {
-      const msg = document.getElementById('admin-msg');
-      const payload = {
-        id: document.getElementById('new-id').value,
-        name: document.getElementById('new-name').value,
-        ministry: document.getElementById('new-ministry').value,
-        level: document.getElementById('new-state').value === 'All India' ? 'Central' : 'State',
-        state_scope: document.getElementById('new-state').value,
-        support_type: document.getElementById('new-support').value,
-        funding_range: document.getElementById('new-amount').value,
-        official_url: document.getElementById('new-url').value,
-        source_id: document.getElementById('new-source').value,
-        summary: document.getElementById('new-summary').value,
-        eligibility_notes: document.getElementById('new-elig').value,
-      };
-      const res = await fetch('/api/schemes', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'X-Admin-Token': adminToken},
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        msg.style.color = '#b91c1c';
-        msg.textContent = data.detail || 'Could not add scheme';
-        return;
+        document.getElementById('new-source').innerHTML = sources.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
       }
-      msg.style.color = '#166534';
-      msg.textContent = 'Scheme saved cleanly!';
-      await loadInitialData();
-    }
 
-    async function runFreshnessCheck() {
-      const btn = document.getElementById('freshness-btn');
-      const out = document.getElementById('freshness-results');
-      btn.disabled = true;
-      btn.textContent = 'Checking portals...';
-      try {
-        const res = await fetch('/api/admin/check-freshness', {
+      async function createScheme() {
+        const msg = document.getElementById('admin-msg');
+        const payload = {
+          id: document.getElementById('new-id').value,
+          name: document.getElementById('new-name').value,
+          ministry: document.getElementById('new-ministry').value,
+          level: document.getElementById('new-state').value === 'All India' ? 'Central' : 'State',
+          state_scope: document.getElementById('new-state').value,
+          support_type: document.getElementById('new-support').value,
+          funding_range: document.getElementById('new-amount').value,
+          official_url: document.getElementById('new-url').value,
+          source_id: document.getElementById('new-source').value,
+          summary: document.getElementById('new-summary').value,
+          eligibility_notes: document.getElementById('new-elig').value,
+        };
+        const res = await fetch('/api/schemes', {
           method: 'POST',
-          headers: {'Content-Type': 'application/json', 'X-Admin-Token': adminToken},
-          body: '{}'
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken },
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (!res.ok) {
-          out.innerHTML = `<p class="error-msg">${escapeHtml(data.detail || 'Freshness check failed')}</p>`;
-          out.classList.remove('hidden');
+          msg.style.color = '#b91c1c';
+          msg.textContent = data.detail || 'Could not add scheme';
           return;
         }
-        const rows = (data.items || []).map(it => `
+        msg.style.color = '#166534';
+        msg.textContent = 'Scheme saved cleanly!';
+        await loadInitialData();
+      }
+
+      async function runFreshnessCheck() {
+        const btn = document.getElementById('freshness-btn');
+        const out = document.getElementById('freshness-results');
+        btn.disabled = true;
+        btn.textContent = 'Checking portals...';
+        try {
+          const res = await fetch('/api/admin/check-freshness', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken },
+            body: '{}'
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            out.innerHTML = `<p class="error-msg">${escapeHtml(data.detail || 'Freshness check failed')}</p>`;
+            out.classList.remove('hidden');
+            return;
+          }
+          const rows = (data.items || []).map(it => `
           <tr>
             <td><strong>${escapeHtml(it.name)}</strong><br><a href="${escapeHtml(it.official_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;">${escapeHtml(it.official_url)}</a></td>
             <td><span class="badge ${it.reachable ? 'badge-ok' : 'badge-warn'}">${escapeHtml(it.note)}</span></td>
@@ -1413,7 +1659,7 @@
             <td><button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="verifySchemeToday('${escapeHtml(it.id)}', this)">Mark Verified</button></td>
           </tr>
         `).join('');
-        out.innerHTML = `
+          out.innerHTML = `
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Scheme &amp; Official Portal</th><th>Link Status</th><th>Last Verified</th><th>Action</th></tr></thead>
@@ -1421,186 +1667,186 @@
             </table>
           </div>
         `;
-        out.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Check Official Links & Freshness';
-      }
-    }
-
-    async function verifySchemeToday(id, btn) {
-      const res = await fetch(`/api/schemes/${encodeURIComponent(id)}/verify`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'X-Admin-Token': adminToken},
-        body: '{}'
-      });
-      if (res.ok) {
-        btn.textContent = 'Verified ✓';
-        btn.disabled = true;
-        await loadInitialData();
-      }
-    }
-
-    function updateAuthUI() {
-      const pill = document.getElementById('auth-pill');
-      const adminGate = document.getElementById('admin-gate');
-      const adminContent = document.getElementById('admin-content');
-      const hasEntered = Boolean(adminToken || founderProfile || sessionStorage.getItem('gm_entered') === '1');
-
-      document.getElementById('login-page').classList.toggle('hidden', hasEntered);
-      document.getElementById('app-header').classList.toggle('hidden', !hasEntered);
-      document.getElementById('app-main').classList.toggle('hidden', !hasEntered);
-      document.getElementById('app-disclaimer').classList.toggle('hidden', !hasEntered);
-
-      if (adminToken) {
-        pill.innerHTML = `<span style="font-size:0.8rem;color:#cdebd8;">Admin: <strong>${escapeHtml(adminUser || 'admin')}</strong></span><button type="button" class="tab-btn" onclick="logoutSession()">Sign Out</button>`;
-        adminGate.classList.add('hidden');
-        adminContent.classList.remove('hidden');
-      } else if (founderProfile) {
-        pill.innerHTML = `<span style="font-size:0.8rem;color:#cdebd8;">Hi, <strong>${escapeHtml(founderProfile.name)}</strong></span><button type="button" class="tab-btn" onclick="openLoginModal('admin')">Admin</button><button type="button" class="tab-btn" onclick="logoutSession()">Sign Out</button>`;
-        adminGate.classList.remove('hidden');
-        adminContent.classList.add('hidden');
-      } else {
-        pill.innerHTML = `<button type="button" class="tab-btn" style="background:#198754;border-color:#198754;color:#fff;" onclick="openLoginModal('founder')">Sign In</button>`;
-        adminGate.classList.remove('hidden');
-        adminContent.classList.add('hidden');
-      }
-    }
-
-    function openLoginModal(tab = 'founder') {
-      switchLoginTab(tab);
-      document.getElementById('login-error').classList.add('hidden');
-      if (founderProfile) {
-        document.getElementById('founder-name').value = founderProfile.name || '';
-        document.getElementById('founder-startup').value = founderProfile.startup || '';
-        document.getElementById('founder-email').value = founderProfile.email || '';
-      }
-      sessionStorage.removeItem('gm_entered');
-      document.getElementById('login-page').classList.remove('hidden');
-      document.getElementById('app-header').classList.add('hidden');
-      document.getElementById('app-main').classList.add('hidden');
-      document.getElementById('app-disclaimer').classList.add('hidden');
-    }
-
-    function enterAsGuest() {
-      sessionStorage.setItem('gm_entered', '1');
-      updateAuthUI();
-    }
-
-    function switchLoginTab(tab) {
-      document.getElementById('ltab-founder').classList.toggle('active', tab === 'founder');
-      document.getElementById('ltab-admin').classList.toggle('active', tab === 'admin');
-      document.getElementById('login-founder-pane').classList.toggle('hidden', tab !== 'founder');
-      document.getElementById('login-admin-pane').classList.toggle('hidden', tab !== 'admin');
-      document.getElementById('login-error').classList.add('hidden');
-    }
-
-    function loginFounder() {
-      const name = document.getElementById('founder-name').value.trim();
-      const startup = document.getElementById('founder-startup').value.trim();
-      const email = document.getElementById('founder-email').value.trim();
-      const err = document.getElementById('login-error');
-      if (!name) {
-        err.textContent = 'Please enter your name to sign in.';
-        err.classList.remove('hidden');
-        return;
-      }
-      founderProfile = { name, startup, email };
-      localStorage.setItem('gm_founder', JSON.stringify(founderProfile));
-      sessionStorage.setItem('gm_entered', '1');
-      updateAuthUI();
-    }
-
-    async function loginAdmin() {
-      const username = document.getElementById('admin-user').value.trim();
-      const password = document.getElementById('admin-pass').value;
-      const err = document.getElementById('login-error');
-      err.classList.add('hidden');
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ username, password })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        err.textContent = data.detail || 'Invalid admin credentials';
-        err.classList.remove('hidden');
-        return;
-      }
-      adminToken = data.token;
-      adminUser = data.user;
-      sessionStorage.setItem('gm_admin_token', adminToken);
-      sessionStorage.setItem('gm_admin_user', adminUser);
-      sessionStorage.setItem('gm_entered', '1');
-      updateAuthUI();
-    }
-
-    function logoutSession() {
-      adminToken = '';
-      adminUser = '';
-      founderProfile = null;
-      sessionStorage.removeItem('gm_admin_token');
-      sessionStorage.removeItem('gm_admin_user');
-      sessionStorage.removeItem('gm_entered');
-      localStorage.removeItem('gm_founder');
-      updateAuthUI();
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function findSchemeById(id) {
-      return lastMatchResults.find(s => s.id === id) || allSchemes.find(s => s.id === id);
-    }
-
-    function toggleCompare(id) {
-      if (compareIds.includes(id)) {
-        compareIds = compareIds.filter(x => x !== id);
-      } else {
-        if (compareIds.length >= 3) {
-          compareIds = [...compareIds.slice(1), id];
-        } else {
-          compareIds = [...compareIds, id];
+          out.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Check Official Links & Freshness';
         }
       }
-      updateCompareBar();
-      if (lastMatchResults.length) renderMatchCards();
-      renderDirectory();
-    }
 
-    function clearCompare() {
-      compareIds = [];
-      updateCompareBar();
-      if (lastMatchResults.length) renderMatchCards();
-      renderDirectory();
-    }
-
-    function updateCompareBar() {
-      const bar = document.getElementById('compare-bar');
-      const txt = document.getElementById('compare-bar-text');
-      const btn = document.getElementById('compare-now-btn');
-      if (!compareIds.length) {
-        bar.classList.add('hidden');
-        return;
+      async function verifySchemeToday(id, btn) {
+        const res = await fetch(`/api/schemes/${encodeURIComponent(id)}/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken },
+          body: '{}'
+        });
+        if (res.ok) {
+          btn.textContent = 'Verified ✓';
+          btn.disabled = true;
+          await loadInitialData();
+        }
       }
-      bar.classList.remove('hidden');
-      const names = compareIds.map(id => (findSchemeById(id) || {}).name || id).join(' vs ');
-      txt.textContent = `Compare (${compareIds.length}/3): ${names}`;
-      btn.disabled = compareIds.length < 2;
-      btn.style.opacity = compareIds.length < 2 ? '0.6' : '1';
-    }
 
-    function openCompareModal() {
-      if (compareIds.length < 2) return;
-      const items = compareIds.map(findSchemeById).filter(Boolean);
-      const headers = items.map(it => `<th>${escapeHtml(it.name)}</th>`).join('');
-      const row = (label, fn) => `<tr><th>${label}</th>${items.map(it => `<td>${fn(it)}</td>`).join('')}</tr>`;
-      const html = `
+      function updateAuthUI() {
+        const pill = document.getElementById('auth-pill');
+        const adminGate = document.getElementById('admin-gate');
+        const adminContent = document.getElementById('admin-content');
+        const hasEntered = Boolean(adminToken || founderProfile || sessionStorage.getItem('gm_entered') === '1');
+
+        document.getElementById('login-page').classList.toggle('hidden', hasEntered);
+        document.getElementById('app-header').classList.toggle('hidden', !hasEntered);
+        document.getElementById('app-main').classList.toggle('hidden', !hasEntered);
+        document.getElementById('app-disclaimer').classList.toggle('hidden', !hasEntered);
+
+        if (adminToken) {
+          pill.innerHTML = `<span style="font-size:0.8rem;color:#cdebd8;">Admin: <strong>${escapeHtml(adminUser || 'admin')}</strong></span><button type="button" class="tab-btn" onclick="logoutSession()">Sign Out</button>`;
+          adminGate.classList.add('hidden');
+          adminContent.classList.remove('hidden');
+        } else if (founderProfile) {
+          pill.innerHTML = `<span style="font-size:0.8rem;color:#cdebd8;">Hi, <strong>${escapeHtml(founderProfile.name)}</strong></span><button type="button" class="tab-btn" onclick="openLoginModal('admin')">Admin</button><button type="button" class="tab-btn" onclick="logoutSession()">Sign Out</button>`;
+          adminGate.classList.remove('hidden');
+          adminContent.classList.add('hidden');
+        } else {
+          pill.innerHTML = `<button type="button" class="tab-btn" style="background:#198754;border-color:#198754;color:#fff;" onclick="openLoginModal('founder')">Sign In</button>`;
+          adminGate.classList.remove('hidden');
+          adminContent.classList.add('hidden');
+        }
+      }
+
+      function openLoginModal(tab = 'founder') {
+        switchLoginTab(tab);
+        document.getElementById('login-error').classList.add('hidden');
+        if (founderProfile) {
+          document.getElementById('founder-name').value = founderProfile.name || '';
+          document.getElementById('founder-startup').value = founderProfile.startup || '';
+          document.getElementById('founder-email').value = founderProfile.email || '';
+        }
+        sessionStorage.removeItem('gm_entered');
+        document.getElementById('login-page').classList.remove('hidden');
+        document.getElementById('app-header').classList.add('hidden');
+        document.getElementById('app-main').classList.add('hidden');
+        document.getElementById('app-disclaimer').classList.add('hidden');
+      }
+
+      function enterAsGuest() {
+        sessionStorage.setItem('gm_entered', '1');
+        updateAuthUI();
+      }
+
+      function switchLoginTab(tab) {
+        document.getElementById('ltab-founder').classList.toggle('active', tab === 'founder');
+        document.getElementById('ltab-admin').classList.toggle('active', tab === 'admin');
+        document.getElementById('login-founder-pane').classList.toggle('hidden', tab !== 'founder');
+        document.getElementById('login-admin-pane').classList.toggle('hidden', tab !== 'admin');
+        document.getElementById('login-error').classList.add('hidden');
+      }
+
+      function loginFounder() {
+        const name = document.getElementById('founder-name').value.trim();
+        const startup = document.getElementById('founder-startup').value.trim();
+        const email = document.getElementById('founder-email').value.trim();
+        const err = document.getElementById('login-error');
+        if (!name) {
+          err.textContent = 'Please enter your name to sign in.';
+          err.classList.remove('hidden');
+          return;
+        }
+        founderProfile = { name, startup, email };
+        localStorage.setItem('gm_founder', JSON.stringify(founderProfile));
+        sessionStorage.setItem('gm_entered', '1');
+        updateAuthUI();
+      }
+
+      async function loginAdmin() {
+        const username = document.getElementById('admin-user').value.trim();
+        const password = document.getElementById('admin-pass').value;
+        const err = document.getElementById('login-error');
+        err.classList.add('hidden');
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          err.textContent = data.detail || 'Invalid admin credentials';
+          err.classList.remove('hidden');
+          return;
+        }
+        adminToken = data.token;
+        adminUser = data.user;
+        sessionStorage.setItem('gm_admin_token', adminToken);
+        sessionStorage.setItem('gm_admin_user', adminUser);
+        sessionStorage.setItem('gm_entered', '1');
+        updateAuthUI();
+      }
+
+      function logoutSession() {
+        adminToken = '';
+        adminUser = '';
+        founderProfile = null;
+        sessionStorage.removeItem('gm_admin_token');
+        sessionStorage.removeItem('gm_admin_user');
+        sessionStorage.removeItem('gm_entered');
+        localStorage.removeItem('gm_founder');
+        updateAuthUI();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function findSchemeById(id) {
+        return lastMatchResults.find(s => s.id === id) || allSchemes.find(s => s.id === id);
+      }
+
+      function toggleCompare(id) {
+        if (compareIds.includes(id)) {
+          compareIds = compareIds.filter(x => x !== id);
+        } else {
+          if (compareIds.length >= 3) {
+            compareIds = [...compareIds.slice(1), id];
+          } else {
+            compareIds = [...compareIds, id];
+          }
+        }
+        updateCompareBar();
+        if (lastMatchResults.length) renderMatchCards();
+        renderDirectory();
+      }
+
+      function clearCompare() {
+        compareIds = [];
+        updateCompareBar();
+        if (lastMatchResults.length) renderMatchCards();
+        renderDirectory();
+      }
+
+      function updateCompareBar() {
+        const bar = document.getElementById('compare-bar');
+        const txt = document.getElementById('compare-bar-text');
+        const btn = document.getElementById('compare-now-btn');
+        if (!compareIds.length) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        const names = compareIds.map(id => (findSchemeById(id) || {}).name || id).join(' vs ');
+        txt.textContent = `Compare (${compareIds.length}/3): ${names}`;
+        btn.disabled = compareIds.length < 2;
+        btn.style.opacity = compareIds.length < 2 ? '0.6' : '1';
+      }
+
+      function openCompareModal() {
+        if (compareIds.length < 2) return;
+        const items = compareIds.map(findSchemeById).filter(Boolean);
+        const headers = items.map(it => `<th>${escapeHtml(it.name)}</th>`).join('');
+        const row = (label, fn) => `<tr><th>${label}</th>${items.map(it => `<td>${fn(it)}</td>`).join('')}</tr>`;
+        const html = `
         <table class="compare-table">
           <thead><tr><th>Criteria</th>${headers}</tr></thead>
           <tbody>
@@ -1613,161 +1859,330 @@
             ${row('State Scope', it => escapeHtml(it.state_scope))}
             ${row('Application Window', it => escapeHtml(it.window_status))}
             ${row('Docs Ready', it => {
-              const docs = it.documents || [];
-              const ready = docs.filter((_, i) => Boolean(docChecks[`${it.id}:${i}`])).length;
-              return `${ready}/${docs.length} ready<ul style="margin:4px 0 0 16px;padding:0;">${docs.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`;
-            })}
+          const docs = it.documents || [];
+          const ready = docs.filter((_, i) => Boolean(docChecks[`${it.id}:${i}`])).length;
+          return `${ready}/${docs.length} ready<ul style="margin:4px 0 0 16px;padding:0;">${docs.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`;
+        })}
             ${row('Official Portal', it => `<a href="${escapeHtml(it.official_url)}" target="_blank" rel="noopener noreferrer">Open Portal &#8599;</a>`)}
           </tbody>
         </table>
       `;
-      document.getElementById('compare-modal-body').innerHTML = html;
-      document.getElementById('compare-modal').classList.remove('hidden');
-    }
-
-    function closeCompareModal() {
-      document.getElementById('compare-modal').classList.add('hidden');
-    }
-
-    function openDraftModal(schemeId) {
-      const item = findSchemeById(schemeId);
-      if (!item) return;
-      activeDraftSchemeId = schemeId;
-      const vision = document.getElementById('vision-input').value.trim() || '[Describe your startup problem, product, and target customers here]';
-      const prof = lastEffectiveProfile || {
-        sector: document.getElementById('sector-select').value,
-        stage: document.getElementById('stage-select').value,
-        state: document.getElementById('state-select').value,
-        dpiit_status: document.getElementById('dpiit-select').value,
-      };
-      const reasons = (item.reasons && item.reasons.length)
-        ? item.reasons.map(r => `- ${r}`).join('\n')
-        : `- Targets ${item.support_type} (${item.funding_range}) for ${(item.stages || []).join(', ')} stages.`;
-      const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
-
-      const founderLine = founderProfile
-        ? `- Founder / Startup: ${founderProfile.name}${founderProfile.startup ? ' (' + founderProfile.startup + ')' : ''}\n`
-        : '';
-      const draft = [
-        `GRANT APPLICATION CONCEPT NOTE (DRAFT)`,
-        `==================================================`,
-        `1. SCHEME & FUNDING REQUESTED`,
-        `- Scheme: ${item.name}`,
-        `- Ministry / Agency: ${item.ministry}`,
-        `- Support & Cap: ${item.support_type} | ${item.funding_range}`,
-        `- Official Portal: ${item.official_url}`,
-        ``,
-        `2. STARTUP PROFILE`,
-        `${founderLine}- Sector: ${prof.sector}`,
-        `- Current Stage: ${prof.stage}`,
-        `- Location / State: ${prof.state}`,
-        `- DPIIT Recognition: ${prof.dpiit_status}`,
-        ``,
-        `3. PROBLEM STATEMENT & PROPOSED INNOVATION`,
-        `${vision}`,
-        ``,
-        `4. WHY THIS FITS ${item.name.toUpperCase()}`,
-        `- Scheme Focus: ${item.summary}`,
-        `- Eligibility Notes: ${item.eligibility_notes}`,
-        reasons,
-        ``,
-        `5. PROPOSED GRANT UTILIZATION PLAN (EDIT AMOUNTS)`,
-        `- Product / Prototype / R&D Engineering: Rs. [______]`,
-        `- Pilot Testing / Field Validation: Rs. [______]`,
-        `- Cloud, Lab / Equipment & Compliance: Rs. [______]`,
-        `- Total Requested: Rs. [______] (within ${item.funding_range})`,
-        ``,
-        `6. 6-MONTH MILESTONE PLAN`,
-        `- Months 1-2: Finalize technical architecture / prototype build`,
-        `- Months 3-4: Run pilot trials & collect user/field validation data`,
-        `- Months 5-6: Commercial readiness, compliance & utilization report`,
-        ``,
-        `7. DOCUMENTS TO ATTACH`,
-        docs
-      ].join('\n');
-
-      document.getElementById('draft-modal-title').textContent = `1-Page Concept Note Draft — ${item.name}`;
-      document.getElementById('draft-textarea').value = draft;
-      document.getElementById('draft-copy-btn').textContent = 'Copy Draft';
-      document.getElementById('draft-modal').classList.remove('hidden');
-    }
-
-    function closeDraftModal() {
-      document.getElementById('draft-modal').classList.add('hidden');
-    }
-
-    async function copyDraftText(btn) {
-      const text = document.getElementById('draft-textarea').value;
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy Draft'; }, 1500);
-      } catch (_) {
-        btn.textContent = 'Copy Failed';
+        document.getElementById('compare-modal-body').innerHTML = html;
+        document.getElementById('compare-modal').classList.remove('hidden');
       }
-    }
 
-    function downloadDraftText() {
-      const text = document.getElementById('draft-textarea').value;
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${activeDraftSchemeId || 'grantmatch'}-concept-note.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeDraftModal();
-        closeCompareModal();
+      function closeCompareModal() {
+        document.getElementById('compare-modal').classList.add('hidden');
       }
-    });
 
-    loadInitialData();
-  </script>
+      function openDraftModal(schemeId) {
+        const item = findSchemeById(schemeId);
+        if (!item) return;
+        activeDraftSchemeId = schemeId;
+        const vision = document.getElementById('vision-input').value.trim() || '[Describe your startup problem, product, and target customers here]';
+        const prof = lastEffectiveProfile || {
+          sector: document.getElementById('sector-select').value,
+          stage: document.getElementById('stage-select').value,
+          state: document.getElementById('state-select').value,
+          dpiit_status: document.getElementById('dpiit-select').value,
+        };
+        const reasons = (item.reasons && item.reasons.length)
+          ? item.reasons.map(r => `- ${r}`).join('\n')
+          : `- Targets ${item.support_type} (${item.funding_range}) for ${(item.stages || []).join(', ')} stages.`;
+        const docs = (item.documents || []).map((d, i) => `${docChecks[`${item.id}:${i}`] ? '[x]' : '[ ]'} ${d}`).join('\n');
 
-  <!-- Floating Compare Bar -->
-  <div id="compare-bar" class="compare-bar hidden">
-    <span id="compare-bar-text" class="compare-bar-text"></span>
-    <button type="button" id="compare-now-btn" class="btn-primary" style="background:#ffffff;color:#0b2e1f;padding:6px 12px;font-size:0.82rem;" onclick="openCompareModal()">Compare Side-by-Side</button>
-    <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.82rem;" onclick="clearCompare()">Clear</button>
-  </div>
+        const founderLine = founderProfile
+          ? `- Founder / Startup: ${founderProfile.name}${founderProfile.startup ? ' (' + founderProfile.startup + ')' : ''}\n`
+          : '';
+        const draft = [
+          `GRANT APPLICATION CONCEPT NOTE (DRAFT)`,
+          `==================================================`,
+          `1. SCHEME & FUNDING REQUESTED`,
+          `- Scheme: ${item.name}`,
+          `- Ministry / Agency: ${item.ministry}`,
+          `- Support & Cap: ${item.support_type} | ${item.funding_range}`,
+          `- Official Portal: ${item.official_url}`,
+          ``,
+          `2. STARTUP PROFILE`,
+          `${founderLine}- Sector: ${prof.sector}`,
+          `- Current Stage: ${prof.stage}`,
+          `- Location / State: ${prof.state}`,
+          `- DPIIT Recognition: ${prof.dpiit_status}`,
+          ``,
+          `3. PROBLEM STATEMENT & PROPOSED INNOVATION`,
+          `${vision}`,
+          ``,
+          `4. WHY THIS FITS ${item.name.toUpperCase()}`,
+          `- Scheme Focus: ${item.summary}`,
+          `- Eligibility Notes: ${item.eligibility_notes}`,
+          reasons,
+          ``,
+          `5. PROPOSED GRANT UTILIZATION PLAN (EDIT AMOUNTS)`,
+          `- Product / Prototype / R&D Engineering: Rs. [______]`,
+          `- Pilot Testing / Field Validation: Rs. [______]`,
+          `- Cloud, Lab / Equipment & Compliance: Rs. [______]`,
+          `- Total Requested: Rs. [______] (within ${item.funding_range})`,
+          ``,
+          `6. 6-MONTH MILESTONE PLAN`,
+          `- Months 1-2: Finalize technical architecture / prototype build`,
+          `- Months 3-4: Run pilot trials & collect user/field validation data`,
+          `- Months 5-6: Commercial readiness, compliance & utilization report`,
+          ``,
+          `7. DOCUMENTS TO ATTACH`,
+          docs
+        ].join('\n');
 
-  <!-- Draft Concept Note Modal -->
-  <div id="draft-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeDraftModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="draft-modal-title">1-Page Concept Note Draft</h3>
-        <button type="button" class="btn-secondary" onclick="closeDraftModal()">Close &times;</button>
-      </div>
-      <div class="modal-body">
-        <p class="hint" style="margin-top:0;">Edit the bracketed <code>[______]</code> budget figures and details below before copying or downloading.</p>
-        <textarea id="draft-textarea" class="draft-textarea"></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" id="draft-copy-btn" class="btn-secondary" onclick="copyDraftText(this)">Copy Draft</button>
-        <button type="button" class="btn-primary" onclick="downloadDraftText()">Download .txt</button>
+        document.getElementById('draft-modal-title').textContent = `1-Page Concept Note Draft — ${item.name}`;
+        document.getElementById('draft-textarea').value = draft;
+        document.getElementById('draft-copy-btn').textContent = 'Copy Draft';
+        document.getElementById('draft-modal').classList.remove('hidden');
+      }
+
+      function closeDraftModal() {
+        document.getElementById('draft-modal').classList.add('hidden');
+      }
+
+      async function copyDraftText(btn) {
+        const text = document.getElementById('draft-textarea').value;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy Draft'; }, 1500);
+        } catch (_) {
+          btn.textContent = 'Copy Failed';
+        }
+      }
+
+      function downloadDraftText() {
+        const text = document.getElementById('draft-textarea').value;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${activeDraftSchemeId || 'grantmatch'}-concept-note.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function applyBudgetToDraft() {
+        const amt = parseFloat(document.getElementById('budget-amount-input').value);
+        if (!amt || amt <= 0) return;
+        const fmt = (pct) => `Rs. ${(amt * pct).toFixed(2)} Lakh`;
+        const block = [
+          `5. PROPOSED GRANT UTILIZATION PLAN (Rs. ${amt.toFixed(2)} Lakh — Sample Recommended Breakdown)`,
+          `- R&D / Prototype Engineering (40%): ${fmt(0.40)}`,
+          `- Equipment / Cloud / Lab Infra (25%): ${fmt(0.25)}`,
+          `- Pilot Testing & Field Validation (20%): ${fmt(0.20)}`,
+          `- Manpower / Core Team (10%): ${fmt(0.10)}`,
+          `- IP / Patent & Compliance (5%): ${fmt(0.05)}`,
+          `- Total Requested: Rs. ${amt.toFixed(2)} Lakh (confirm exact category caps on official portal)`
+        ].join('\n');
+        const ta = document.getElementById('draft-textarea');
+        const lines = ta.value;
+        const sec5 = lines.indexOf('5. PROPOSED GRANT UTILIZATION PLAN');
+        const sec6 = lines.indexOf('6. 6-MONTH MILESTONE PLAN');
+        if (sec5 !== -1 && sec6 !== -1) {
+          ta.value = lines.slice(0, sec5) + block + '\n\n' + lines.slice(sec6);
+        }
+      }
+
+      function openAuditModal() {
+        const saved = JSON.parse(localStorage.getItem('gm_audit') || 'null');
+        if (saved) {
+          document.getElementById('audit-entity').value = saved.entity;
+          document.getElementById('audit-age').value = saved.age;
+          document.getElementById('audit-ownership').value = saved.ownership;
+          document.getElementById('audit-trl').value = saved.trl;
+          document.getElementById('audit-reg').value = saved.reg;
+          document.getElementById('audit-docs').value = saved.docs;
+          calculateAuditScore();
+        }
+        document.getElementById('audit-modal').classList.remove('hidden');
+      }
+
+      function closeAuditModal() {
+        document.getElementById('audit-modal').classList.add('hidden');
+      }
+
+      function calculateAuditScore() {
+        const entity = document.getElementById('audit-entity').value;
+        const age = document.getElementById('audit-age').value;
+        const ownership = document.getElementById('audit-ownership').value;
+        const trl = document.getElementById('audit-trl').value;
+        const reg = document.getElementById('audit-reg').value;
+        const docs = document.getElementById('audit-docs').value;
+
+        localStorage.setItem('gm_audit', JSON.stringify({ entity, age, ownership, trl, reg, docs }));
+
+        let score = 0;
+        const gaps = [];
+
+        if (entity === 'pvt_llp') score += 20;
+        else if (entity === 'partnership') { score += 15; gaps.push('Consider incorporating as a Pvt Ltd or LLP for maximum scheme eligibility.'); }
+        else { score += 5; gaps.push('Incorporate as a Pvt Ltd / LLP before applying to most institutional grants.'); }
+
+        if (age === 'lt2') score += 20;
+        else if (age === '2to10') { score += 12; gaps.push('Note: Schemes like SISFS require incorporation within the last 2 years.'); }
+        else { gaps.push('Companies over 10 years old are outside DPIIT startup age limits; focus on MSME/CGTMSE schemes.'); }
+
+        if (ownership === 'yes') score += 15;
+        else gaps.push('Most Indian government grants require at least 51% Indian shareholding.');
+
+        if (trl === 'proto') score += 20;
+        else { score += 10; gaps.push('Build a basic PoC or technical design note to qualify for PoC/prototype grants.'); }
+
+        if (reg === 'dpiit') score += 15;
+        else if (reg === 'udyam') { score += 8; gaps.push('Apply for DPIIT Recognition on startupindia.gov.in to unlock SISFS, IndiaAI & CGSS.'); }
+        else gaps.push('Get DPIIT Startup Recognition (or Udyam) first—it is mandatory for major schemes.');
+
+        if (docs === 'both') score += 10;
+        else if (docs === 'one') { score += 5; gaps.push('Keep both a dedicated startup bank account and a 10-slide pitch deck ready.'); }
+        else gaps.push('Open a dedicated current bank account and prepare a concise pitch deck.');
+
+        const badgeClass = score >= 75 ? 'badge-ok' : (score >= 45 ? 'badge-warn' : 'badge-no');
+        const label = score >= 75 ? 'High Readiness' : (score >= 45 ? 'Moderate Readiness' : 'Early Prep Needed');
+        const gapHtml = gaps.length
+          ? `<ul style="margin:8px 0 0 18px;font-size:0.84rem;color:#374151;">${gaps.map(g => `<li>${escapeHtml(g)}</li>`).join('')}</ul>`
+          : `<p style="margin:8px 0 0 0;font-size:0.84rem;color:#166534;"><strong>Great shape!</strong> You meet the core readiness requirements for most Central &amp; State schemes.</p>`;
+
+        const out = document.getElementById('audit-result');
+        out.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="audit-score-pill ${badgeClass}">Readiness Score: ${score} / 100 (${label})</span>
+          </div>
+          ${gapHtml}
+        `;
+        out.classList.remove('hidden');
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDraftModal();
+          closeCompareModal();
+          closeAuditModal();
+        }
+      });
+
+      loadInitialData();
+    </script>
+
+    <!-- Floating Compare Bar -->
+    <div id="compare-bar" class="compare-bar hidden">
+      <span id="compare-bar-text" class="compare-bar-text"></span>
+      <button type="button" id="compare-now-btn" class="btn-primary"
+        style="background:#ffffff;color:#0b2e1f;padding:6px 12px;font-size:0.82rem;"
+        onclick="openCompareModal()">Compare Side-by-Side</button>
+      <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.82rem;"
+        onclick="clearCompare()">Clear</button>
+    </div>
+
+    <!-- Draft Concept Note Modal -->
+    <div id="draft-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeDraftModal()">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="draft-modal-title">1-Page Concept Note Draft</h3>
+          <button type="button" class="btn-secondary" onclick="closeDraftModal()">Close &times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="budget-bar">
+            <label for="budget-amount-input">Target Grant (Rs. Lakhs):</label>
+            <input type="number" id="budget-amount-input" value="15" min="1" max="500" step="0.5" />
+            <button type="button" class="btn-secondary" onclick="applyBudgetToDraft()">Auto-Fill Budget</button>
+            <span class="hint" style="margin:0;">Splits into R&amp;D, Equipment, Pilot, Manpower &amp; IP</span>
+          </div>
+          <p class="hint" style="margin-top:0;">Edit the bracketed <code>[______]</code> budget figures and details
+            below before copying or downloading.</p>
+          <label for="draft-textarea" style="margin-bottom:4px;">Concept Note Content</label>
+          <textarea id="draft-textarea" class="draft-textarea"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="draft-copy-btn" class="btn-secondary" onclick="copyDraftText(this)">Copy
+            Draft</button>
+          <button type="button" class="btn-primary" onclick="downloadDraftText()">Download .txt</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Side-by-Side Compare Modal -->
-  <div id="compare-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeCompareModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Side-by-Side Scheme Comparison</h3>
-        <button type="button" class="btn-secondary" onclick="closeCompareModal()">Close &times;</button>
-      </div>
-      <div id="compare-modal-body" class="modal-body"></div>
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" onclick="closeCompareModal()">Done</button>
+    <!-- Side-by-Side Compare Modal -->
+    <div id="compare-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeCompareModal()">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Side-by-Side Scheme Comparison</h3>
+          <button type="button" class="btn-secondary" onclick="closeCompareModal()">Close &times;</button>
+        </div>
+        <div id="compare-modal-body" class="modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeCompareModal()">Done</button>
+        </div>
       </div>
     </div>
-  </div>
-</body>
-</html>
+    <!-- Founder Readiness Audit Modal -->
+    <div id="audit-modal" class="modal-backdrop hidden" onclick="if (event.target === this) closeAuditModal()">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Founder Grant Readiness Audit (0–100)</h3>
+          <button type="button" class="btn-secondary" onclick="closeAuditModal()">Close &times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="hint" style="margin-top:0;">Answer 6 quick questions to see how ready your startup is before applying to government portals.</p>
+          <div class="form-grid">
+            <div>
+              <label for="audit-entity">1. Entity Type</label>
+              <select id="audit-entity">
+                <option value="pvt_llp">Private Limited / LLP</option>
+                <option value="partnership">Registered Partnership</option>
+                <option value="individual">Individual / Not Incorporated Yet</option>
+              </select>
+            </div>
+            <div>
+              <label for="audit-age">2. Company Age</label>
+              <select id="audit-age">
+                <option value="lt2">Under 2 Years</option>
+                <option value="2to10">2 to 10 Years</option>
+                <option value="gt10">Over 10 Years</option>
+              </select>
+            </div>
+            <div>
+              <label for="audit-ownership">3. Indian Ownership</label>
+              <select id="audit-ownership">
+                <option value="yes">51% or more Indian-owned</option>
+                <option value="no">Under 51% Indian-owned</option>
+              </select>
+            </div>
+            <div>
+              <label for="audit-trl">4. Product / Prototype Stage</label>
+              <select id="audit-trl">
+                <option value="proto">Working Prototype / MVP</option>
+                <option value="idea">Concept / Lab Note Only</option>
+              </select>
+            </div>
+            <div>
+              <label for="audit-reg">5. Govt Registration</label>
+              <select id="audit-reg">
+                <option value="dpiit">DPIIT Recognized</option>
+                <option value="udyam">Udyam (MSME) Only</option>
+                <option value="none">None Yet</option>
+              </select>
+            </div>
+            <div>
+              <label for="audit-docs">6. Bank Account &amp; Pitch Deck</label>
+              <select id="audit-docs">
+                <option value="both">Both Ready</option>
+                <option value="one">Only One Ready</option>
+                <option value="none">Neither Yet</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="calculateAuditScore()">Calculate Readiness Score</button>
+          <div id="audit-result" class="audit-result-box hidden"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeAuditModal()">Done</button>
+        </div>
+      </div>
+    </div>
+  </body>
 
+  </html>
